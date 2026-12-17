@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="國立青嵐大學校徽">
+  <circle cx="48" cy="48" r="45" fill="#0f5c57"/>
+  <circle cx="48" cy="48" r="39" fill="none" stroke="#eef5f4" stroke-width="2"/>
+  <path d="M18 62 L36 38 L46 50 L58 30 L78 62 Z" fill="#eef5f4"/>
+  <path d="M58 30 L64 40 L60 38 L56 42 L52 38 Z" fill="#0f5c57" opacity=".35"/>
+  <path d="M24 70 Q38 64 52 70 T80 68" fill="none" stroke="#eef5f4" stroke-width="3" stroke-linecap="round"/>
+  <path d="M30 76 Q42 71 54 76 T74 75" fill="none" stroke="#eef5f4" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+</svg>

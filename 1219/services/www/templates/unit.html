@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{{ unit.name }}－{% endblock %}
+{% block main %}
+<p class="crumbs">
+  <a href="{{ url_for('units') }}#{{ unit.kind }}">{{ '行政單位' if unit.kind == 'admin' else '學術單位' }}</a>
+  {% if parent %} / <a href="{{ url_for('unit_detail', unit_code=parent.unit_code) }}">{{ parent.name }}</a>{% endif %}
+</p>
+<h1>{{ unit.name }}</h1>
+{% if unit.name_en %}<p class="name-en" lang="en">{{ unit.name_en }}</p>{% endif %}
+{% if unit.intro %}<p class="lead">{{ unit.intro }}</p>{% endif %}
+<dl class="contact">
+  {% if unit.phone %}<div><dt>電話</dt><dd>{{ unit.phone }}</dd></div>{% endif %}
+  {% if unit.location %}<div><dt>地點</dt><dd>{{ unit.location }}</dd></div>{% endif %}
+</dl>
+
+{% if children %}
+<section class="block" aria-labelledby="sub-h">
+  <h2 id="sub-h">{{ '所屬系所' if unit.kind == 'academic' else '分組' }}</h2>
+  <ul class="chips">
+  {% for c in children %}<li><a href="{{ url_for('unit_detail', unit_code=c.unit_code) }}">{{ c.name }}</a></li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if people %}
+<section class="block" aria-labelledby="people-h">
+  <h2 id="people-h">{{ '師資與行政人員' if unit.kind == 'academic' else '業務職掌' }}</h2>
+  <div class="table-scroll" role="region" aria-labelledby="people-h" tabindex="0">
+  <table class="data people">
+    <thead>
+      <tr><th scope="col">姓名</th><th scope="col">職稱</th><th scope="col">分機</th><th scope="col">電子郵件</th><th scope="col">{{ '專長' if unit.kind == 'academic' else '業務職掌' }}</th></tr>
+    </thead>
+    <tbody>
+    {% for p in people %}
+      <tr>
+        <th scope="row">{{ p.display_name }}{% if p.name_en %}<span class="en" lang="en">{{ p.name_en }}</span>{% endif %}</th>
+        <td>{{ p.title or '' }}</td>
+        <td>{{ p.ext or '' }}</td>
+        <td>{% if p.email %}<a href="mailto:{{ p.email }}">{{ p.email }}</a>{% endif %}</td>
+        <td>{{ p.duties or '' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endif %}
+
+{% if documents %}
+<section class="block" aria-labelledby="docs-h">
+  <h2 id="docs-h">文件下載與說明</h2>
+  <ul class="doc-list">
+  {% for d in documents %}
+    <li><a href="{{ url_for('doc', slug=d.slug) }}">{{ d.title }}</a><time datetime="{{ d.updated_at.isoformat() }}">{{ d.updated_at|roc }}</time></li>
+  {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if news %}
+<section class="block" aria-labelledby="unews-h">
+  <h2 id="unews-h">單位消息</h2>
+  <ul class="doc-list">
+  {% for n in news %}
+    <li><a href="{{ url_for('news_detail', news_id=n.news_id) }}">{{ n.title }}</a><time datetime="{{ n.published_at.isoformat() }}">{{ n.published_at|roc }}</time></li>
+  {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

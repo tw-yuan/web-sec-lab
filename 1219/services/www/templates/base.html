@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% endblock %}國立青嵐大學</title>
+<link rel="icon" href="{{ url_for('static', filename='nclu-logo.svg') }}" type="image/svg+xml">
+<link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+</head>
+<body>
+<a class="skip" href="#main">跳至主要內容</a>
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="brand" href="{{ url_for('index') }}">
+      <img src="{{ url_for('static', filename='nclu-logo.svg') }}" alt="" width="48" height="48">
+      <span class="brand-text">
+        <span class="brand-zh">國立青嵐大學</span>
+        <span class="brand-en">National Chinglan University</span>
+      </span>
+    </a>
+    <a class="portal-link" href="{{ sso_url }}">校務單一入口</a>
+  </div>
+  <nav class="site-nav" aria-label="主選單">
+    <ul class="wrap">
+      <li><a href="{{ url_for('about') }}"{% if request.endpoint == 'about' %} aria-current="page"{% endif %}>關於青嵐</a></li>
+      <li><a href="{{ url_for('units') }}#admin"{% if request.endpoint in ('units', 'unit_detail') %} aria-current="page"{% endif %}>行政單位</a></li>
+      <li><a href="{{ url_for('units') }}#academic">學術單位</a></li>
+      <li><a href="{{ url_for('news_list') }}"{% if request.endpoint in ('news_list', 'news_detail') %} aria-current="page"{% endif %}>最新消息</a></li>
+      <li><a href="{{ acade_url }}">教務系統</a></li>
+    </ul>
+  </nav>
+</header>
+<main id="main" class="wrap">
+{% block main %}{% endblock %}
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <p class="footer-name">國立青嵐大學</p>
+      <p>嵐山校區　嵐山路一段 100 號</p>
+      <p>總機 037-361000</p>
+    </div>
+    <ul class="footer-links">
+      <li><a href="{{ sso_url }}">校務單一入口</a></li>
+      <li><a href="{{ acade_url }}">教務系統</a></li>
+      <li><a href="{{ url_for('unit_detail', unit_code='CC') }}">計算機與網路中心</a></li>
+      <li><a href="{{ url_for('doc', slug='account') }}">全校統一帳號說明</a></li>
+    </ul>
+  </div>
+  <p class="wrap copyright">© {{ this_year }} 國立青嵐大學</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}學生學籍查詢{% endblock %}
+{% block body %}
+<form method="get" action="StudentQuery.aspx" class="panel">
+  <label for="sno">學號</label><input type="text" name="sno" id="sno" value="{{ sno }}" size="12" />
+  <label for="name">姓名</label><input type="text" name="name" id="name" value="{{ name }}" size="10" />
+  <label for="dept">系所</label>
+  <select name="dept" id="dept"><option value="">全部</option>{% for d in depts %}<option value="{{ d.dept_code }}" {{ 'selected' if d.dept_code == dept }}>{{ d.name }}</option>{% endfor %}</select>
+  <input type="submit" value="查詢" />
+</form>
+{% if searched %}
+<table class="grid full" id="gvStudents">
+  <tr><th>學號</th><th>姓名</th><th>系所</th><th>班級</th><th>學籍狀態</th><th>功能</th></tr>
+  {% for r in rows %}
+  <tr><td>{{ r.student_no }}</td><td>{{ r.name }}</td><td>{{ r.dept_name }}</td><td>{{ r.class_name }}</td><td>{{ r.status }}</td>
+    <td class="nowrap"><a href="StudentDetail.aspx?sno={{ r.student_no }}">學籍成績</a>｜<a href="GradeMaintain.aspx?sno={{ r.student_no }}">成績維護</a></td></tr>
+  {% else %}<tr><td colspan="6">查無資料</td></tr>{% endfor %}
+</table>
+{% endif %}
+{% endblock %}

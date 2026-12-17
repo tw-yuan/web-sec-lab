@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}關於青嵐－{% endblock %}
+{% block main %}
+<article class="prose">
+  <h1>關於青嵐</h1>
+  <p>國立青嵐大學前身為 1958 年創立的省立青嵐工農專科學校，以培育地方農業與工程人才為宗旨。1997 年改制為國立青嵐技術學院，2006 年改名為國立青嵐大學。</p>
+  <p>學校位於嵐山腳下，主校區占地約 40 公頃，另有溪口實驗林場與園藝試驗場，提供教學實習與研究使用。</p>
+  <h2>學院與系所</h2>
+  <dl class="colleges">
+  {% for c in colleges %}
+    <dt><a href="{{ url_for('unit_detail', unit_code=c.unit_code) }}">{{ c.name }}</a></dt>
+    <dd>{{ c.depts|join('、') }}</dd>
+  {% endfor %}
+  </dl>
+  <h2>沿革</h2>
+  <table class="data">
+    <thead><tr><th scope="col">年份</th><th scope="col">事件</th></tr></thead>
+    <tbody>
+      <tr><td>1958</td><td>省立青嵐工農專科學校創立</td></tr>
+      <tr><td>1983</td><td>改隸教育部，校名改為國立青嵐工農專科學校</td></tr>
+      <tr><td>1997</td><td>改制為國立青嵐技術學院</td></tr>
+      <tr><td>2006</td><td>改名國立青嵐大學，設工學院、生物資源學院、人文及管理學院</td></tr>
+      <tr><td>2019</td><td>校務單一入口與教務系統完成整合</td></tr>
+    </tbody>
+  </table>
+</article>
+{% endblock %}

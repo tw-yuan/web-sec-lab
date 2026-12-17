@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}課程資訊{% endblock %}
+{% block body %}
+<table class="grid form full" id="dvCourse">
+  <tr><th>學期</th><td>{{ c.sem_name }}</td></tr>
+  <tr><th>課號</th><td>{{ c.course_code }}</td></tr>
+  <tr><th>課程名稱</th><td>{{ c.name }}{% if c.name_en %}<br /><span class="muted">{{ c.name_en }}</span>{% endif %}</td></tr>
+  <tr><th>開課系所</th><td>{{ c.dept_name }}</td></tr>
+  <tr><th>學分／必選修</th><td>{{ c.credits }} 學分／{{ c.req_type }}</td></tr>
+  <tr><th>授課教師</th><td>{{ c.teacher_name or '未定' }}{% if c.teacher_email %}（{{ c.teacher_email }}）{% endif %}</td></tr>
+  <tr><th>上課時間／教室</th><td>{{ c.schedule }}／{{ c.room or '' }}</td></tr>
+  <tr><th>修課人數</th><td>{{ c.enrolled }}／{{ c.capacity }}</td></tr>
+  <tr><th>課程概述</th><td class="pre">{{ c.description or '' }}</td></tr>
+  <tr><th>課程大綱</th><td>{% if c.syllabus_file %}<a href="../utility/DownloadFile.aspx?id={{ c.course_id }}">{{ c.syllabus_file }}</a>{% else %}<span class="muted">未上傳</span>{% endif %}</td></tr>
+</table>
+<a href="javascript:history.back()">回上一頁</a>
+{% endblock %}

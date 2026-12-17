@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}授課課程{% endblock %}
+{% block body %}
+<form method="get" action="Courses.aspx" class="panel">
+  <label for="sem">學期</label>
+  <select name="sem" id="sem">{% for s in sems %}<option value="{{ s.sem_code }}" {{ 'selected' if s.sem_code == sem_code }}>{{ s.name }}</option>{% endfor %}</select>
+  <input type="submit" value="查詢" />
+</form>
+<table class="grid full" id="gvCourses">
+  <tr><th>課號</th><th>課程名稱</th><th>開課系所</th><th>學分</th><th>時間</th><th>教室</th><th>修課人數</th><th>成績</th><th>功能</th></tr>
+  {% for c in rows %}
+  <tr>
+    <td>{{ c.course_code }}</td><td>{{ c.name }}</td><td>{{ c.dept_name }}</td><td class="center">{{ c.credits }}</td>
+    <td>{{ c.schedule }}</td><td>{{ c.room or '' }}</td><td class="num">{{ c.enrolled }}</td>
+    <td class="center">{{ '已送出' if c.submitted else '未送出' }}</td>
+    <td class="nowrap"><a href="Roster.aspx?id={{ c.course_id }}">修課名單</a>｜<a href="GradeEntry.aspx?id={{ c.course_id }}">成績登錄</a></td>
+  </tr>
+  {% else %}<tr><td colspan="9">本學期無授課資料</td></tr>{% endfor %}
+</table>
+{% endblock %}

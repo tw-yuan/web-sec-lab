@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }}－{% endblock %}
+{% block main %}
+<article class="prose">
+  <p class="crumbs"><a href="{{ url_for('news_list') }}">最新消息</a> / <a href="{{ url_for('news_list', cat=item.category) }}">{{ item.category }}</a></p>
+  <h1>{{ item.title }}</h1>
+  <p class="meta">
+    <time datetime="{{ item.published_at.isoformat() }}">{{ item.published_at|roc }}</time>
+    {% if item.unit_name %}・<a href="{{ url_for('unit_detail', unit_code=item.unit_code) }}">{{ item.unit_name }}</a>{% endif %}
+  </p>
+  {% for para in item.body.split('\n') if para.strip() %}
+  <p>{{ para }}</p>
+  {% endfor %}
+  {% if item.unit_phone %}<p class="meta">聯絡電話：{{ item.unit_phone }}</p>{% endif %}
+</article>
+{% endblock %}

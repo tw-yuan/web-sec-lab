@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}系統參數{% endblock %}
+{% block body %}
+<table class="grid full" id="gvParams">
+  <tr><th>參數</th><th>值</th><th>說明</th><th>最後修改</th><th>功能</th></tr>
+  {% for r in rows %}
+  <tr>
+    <td class="nowrap">{{ r.key }}</td>
+    {% if edit == r.key %}
+    <td colspan="3"><form method="post" action="Params.aspx">{{ csrf_field() }}<input type="hidden" name="key" value="{{ r.key }}" /><input type="text" name="value" value="{{ r.value }}" size="50" aria-label="{{ r.key }}" /> <input type="submit" value="儲存" /> <a href="Params.aspx">取消</a></form></td>
+    <td></td>
+    {% else %}
+    <td>{{ r.value }}</td><td>{{ r.description or '' }}</td><td class="nowrap">{{ r.updated_by or '' }} {{ r.updated_at|dt('%Y/%m/%d %H:%M') }}</td>
+    <td class="center">{% if not r.key.startswith('lab.') %}<a href="Params.aspx?edit={{ r.key|urlencode }}">編輯</a>{% endif %}</td>
+    {% endif %}
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

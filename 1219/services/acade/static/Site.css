@@ -1,0 +1,87 @@
+/* 教務資訊系統 — WebForms 時代樣式 */
+html, body { margin: 0; padding: 0; }
+body { font: 13px/1.5 Verdana, "新細明體", PMingLiU, "Noto Sans TC", "Microsoft JhengHei", sans-serif; color: #222; background: #fff; }
+a { color: #1a4f8b; }
+a:hover { color: #c8102e; }
+:focus-visible { outline: 2px solid #c8102e; outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* 內容頁 */
+body.content { padding: 10px 14px 24px; }
+.page-title { font-size: 15px; font-weight: bold; color: #284775; border-bottom: 2px solid #5d7b9d; padding: 2px 0 4px; margin-bottom: 10px; }
+.lbl { display: block; margin: 6px 0 10px; font-weight: bold; }
+.lbl.ok { color: #006400; }
+.lbl.err { color: #c8102e; }
+.panel { border: 1px solid #b5c7de; background: #eff3fb; padding: 8px 10px; margin-bottom: 10px; }
+.panel label { margin-right: 4px; }
+.panel input[type=text], .panel select { margin-right: 10px; }
+fieldset { border: 1px solid #b5c7de; margin: 0 0 12px; padding: 6px 10px 10px; }
+legend { color: #284775; font-weight: bold; padding: 0 4px; }
+.muted { color: #666; }
+.num { text-align: right; }
+.center { text-align: center; }
+.nowrap { white-space: nowrap; }
+.fail { color: #c8102e; font-weight: bold; }
+.pinned { color: #c8102e; }
+.pre { white-space: pre-wrap; }
+
+/* GridView */
+table.grid { border-collapse: collapse; border: 1px solid #999; margin-bottom: 12px; }
+table.grid th, table.grid td { border: 1px solid #c6c6c6; padding: 3px 6px; vertical-align: top; }
+table.grid th { background: #5d7b9d; color: #fff; font-weight: bold; text-align: center; white-space: nowrap; }
+table.grid tr:nth-child(even) td { background: #f7f6f3; }
+table.grid tr.sum td { background: #e2ded6; font-weight: bold; }
+table.grid caption { text-align: left; font-weight: bold; color: #284775; padding: 4px 0; }
+table.grid.full { width: 100%; }
+table.form th { text-align: right; background: #e2ded6; color: #333; width: 120px; white-space: nowrap; }
+table.form td { background: #fff !important; }
+table.grid input.score { width: 4.5em; text-align: right; }
+table.grid td.err input { border: 2px solid #c8102e; }
+
+/* 課表 */
+table.timetable { table-layout: fixed; width: 100%; max-width: 900px; }
+table.timetable td { height: 44px; font-size: 12px; }
+table.timetable td.has { background: #fffbd6 !important; }
+table.timetable th.period { width: 70px; font-weight: normal; }
+
+/* 登入頁 */
+body.login { background: #e8eef4; }
+.login-wrap { max-width: 460px; margin: 60px auto; background: #fff; border: 1px solid #8ea4c1; box-shadow: 2px 2px 0 #c9d3e0; }
+.login-head { display: flex; align-items: center; gap: 12px; background: #0f5c57; color: #fff; padding: 12px 16px; }
+.login-head img { width: 48px; height: 48px; }
+.login-head .t1 { font-size: 18px; font-weight: bold; letter-spacing: 1px; }
+.login-head .t2 { font-size: 13px; opacity: .9; }
+.login-body { padding: 18px 24px 20px; }
+.login-body table { width: 100%; }
+.login-body th { text-align: right; width: 70px; padding: 6px 8px 6px 0; font-weight: normal; }
+.login-body input[type=text], .login-body input[type=password] { width: 100%; box-sizing: border-box; padding: 3px 4px; }
+.login-body .actions { text-align: center; padding-top: 10px; }
+.login-body .sso { border-top: 1px dashed #b5c7de; margin-top: 16px; padding-top: 12px; text-align: center; }
+.login-foot { text-align: center; color: #666; font-size: 12px; padding: 8px; border-top: 1px solid #dde4ee; }
+
+/* 框架：頂端 */
+body.top { background: #0f5c57; color: #fff; height: 64px; overflow: hidden; }
+.top-bar { display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 14px; }
+.top-bar .brand { display: flex; align-items: center; gap: 10px; }
+.top-bar .brand img { width: 40px; height: 40px; }
+.top-bar .brand .t1 { font-size: 17px; font-weight: bold; letter-spacing: 1px; }
+.top-bar .brand .t2 { font-size: 12px; opacity: .85; }
+.top-bar .who { font-size: 12px; text-align: right; }
+.top-bar .who a { color: #fff; }
+
+/* 框架：選單 */
+body.menu { background: #eef5f4; padding: 8px 6px; border-right: 1px solid #8ea4c1; min-height: 100vh; box-sizing: border-box; }
+.menu details { margin-bottom: 4px; }
+.menu summary { cursor: pointer; font-weight: bold; color: #0b3d3a; padding: 3px 2px; list-style: none; }
+.menu summary::-webkit-details-marker { display: none; }
+.menu summary::before { content: "⊞ "; font-weight: normal; }
+.menu details[open] > summary::before { content: "⊟ "; }
+.menu ul { list-style: none; margin: 0 0 4px 0; padding-left: 18px; }
+.menu li { padding: 2px 0; }
+.menu li::before { content: "· "; color: #5d7b9d; }
+
+/* ASP.NET 錯誤頁 */
+body.yellow { background: #fff; font-family: Verdana, sans-serif; padding: 10px 20px; }
+body.yellow h1 { font-family: Verdana; font-weight: normal; font-size: 18pt; color: red; }
+body.yellow h2 { font-family: Verdana; font-weight: normal; font-size: 14pt; color: maroon; font-style: italic; }
+body.yellow hr { border: 0; border-top: 1px solid silver; }

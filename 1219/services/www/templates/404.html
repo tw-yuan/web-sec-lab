@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ '系統錯誤' if server_error else '找不到頁面' }}－{% endblock %}
+{% block main %}
+<section class="notfound">
+  <h1>{{ '系統暫時無法處理您的要求' if server_error else '找不到這個頁面' }}</h1>
+  <p>{{ '請稍後再試。' if server_error else '網址可能已變更或輸入有誤。' }}</p>
+  <p><a href="{{ url_for('index') }}">回到首頁</a>　<a href="{{ url_for('units') }}">單位列表</a></p>
+</section>
+{% endblock %}

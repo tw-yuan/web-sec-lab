@@ -1,0 +1,60 @@
+{% from "_macros.html" import aspnet_fields, icon %}<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>登入｜國立青嵐大學 校務單一入口</title>
+<link rel="icon" href="{{ url_for('static', filename='nclu-logo.svg') }}" type="image/svg+xml">
+<link rel="stylesheet" href="{{ url_for('static', filename='portal.css') }}">
+</head>
+<body>
+<div class="login-page">
+  <section class="login-brand">
+    <header>
+      <img src="{{ url_for('static', filename='nclu-logo.svg') }}" alt="國立青嵐大學校徽">
+      <div><h1>國立青嵐大學</h1><p>校務單一入口</p></div>
+    </header>
+    <p class="slogan">一組帳號，登入教務、學務、差勤與校園各項資訊服務。</p>
+    <svg class="ridge" viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 200 L0 140 L90 70 L160 120 L250 30 L330 110 L420 60 L510 130 L600 90 L600 200 Z" fill="#eef5f4"/>
+    </svg>
+    <footer>計算機與網路中心　037-361601</footer>
+  </section>
+  <main class="login-main" id="main">
+    <div class="login-card">
+      <h2>登入</h2>
+      {% if notice %}<p class="notice" role="status">{{ notice }}</p>{% endif %}
+      {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+      <form method="post" id="form1" autocomplete="on">
+        {{ aspnet_fields('Portal/Login.aspx') }}
+        <div class="field">
+          <label for="txtUserID">帳號</label>
+          <input type="text" id="txtUserID" name="txtUserID" value="{{ user_id }}" autocomplete="username" autocapitalize="off" spellcheck="false" required maxlength="64" {% if not user_id %}autofocus{% endif %}>
+        </div>
+        <div class="field">
+          <label for="txtPassword">密碼</label>
+          <input type="password" id="txtPassword" name="txtPassword" autocomplete="current-password" required maxlength="128" {% if user_id %}autofocus{% endif %}>
+        </div>
+        {% if captcha_enabled %}
+        <div class="field">
+          <label for="txtCaptcha">驗證碼</label>
+          <div class="captcha-row">
+            <input type="text" id="txtCaptcha" name="txtCaptcha" inputmode="numeric" autocomplete="off" maxlength="4" required>
+            <img id="imgCaptcha" src="{{ url_for('portal.captcha_image', id=captcha_id) }}" alt="驗證碼圖片" width="132" height="44">
+            <button type="button" class="icon-btn" data-captcha-renew aria-label="更換驗證碼">{{ icon('refresh') }}</button>
+          </div>
+          <input type="hidden" id="hidCaptchaId" name="hidCaptchaId" value="{{ captcha_id }}">
+        </div>
+        {% endif %}
+        <button type="submit" class="btn btn-block" name="btnLogin" value="登入">登入</button>
+      </form>
+      <div class="login-links">
+        <a href="{{ www_url }}/docs/account">帳號與密碼說明</a>
+        <a href="{{ www_url }}/">青嵐大學首頁</a>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="{{ url_for('static', filename='portal.js') }}" defer></script>
+</body>
+</html>

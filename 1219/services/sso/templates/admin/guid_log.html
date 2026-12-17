@@ -1,0 +1,50 @@
+{% extends "admin/_layout.html" %}
+{% from "_macros.html" import issuer_badge, zone_tag, pager %}
+{% import "admin/_filters.html" as fl %}
+{% block title %}GUID 簽發紀錄{% endblock %}
+{% block admin %}
+<h1 class="page-title">GUID 簽發紀錄</h1>
+<form class="filters" method="get">
+  {{ fl.select(f, 'issuer', '簽發來源', [('', '全部'), ('PORTAL', 'PORTAL'), ('WS', 'WS')]) }}
+  {{ fl.text(f, 'user', '帳號') }}
+  {{ fl.text(f, 'ip', '呼叫端 IP', '10.20.0.0/16') }}
+  {{ fl.select(f, 'zone', '網路', fl.zones) }}
+  {{ fl.select(f, 'used', '使用狀態', [('', '全部'), ('yes', '已使用'), ('no', '未使用')]) }}
+  {{ fl.dates(f) }}
+  <button class="btn" type="submit">查詢</button>
+</form>
+<div class="result-bar">
+  <span>共 {{ total }} 筆　<a href="{{ url_for('admin.guid_log', **page_args(format='csv')) }}">匯出 CSV</a></span>
+  {{ pager('admin.guid_log', page, pages, page_args) }}
+</div>
+<div class="table-wrap">
+<table class="data">
+  <thead><tr>
+    <th scope="col">簽發時間</th><th scope="col">來源</th><th scope="col">對象</th><th scope="col">帳號</th><th scope="col">姓名</th>
+    <th scope="col">呼叫端 IP</th><th scope="col">網路</th><th scope="col">GUID</th><th scope="col">到期</th>
+    <th scope="col">使用時間</th><th scope="col">使用端</th><th scope="col">User-Agent</th>
+  </tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr {% if r.issuer == 'WS' %}class="is-ws"{% endif %}>
+    <td class="nowrap">{{ r.created_at|dt }}</td>
+    <td>{{ issuer_badge(r.issuer) }}</td>
+    <td>{{ r.audience or '—' }}</td>
+    <td class="mono"><a href="{{ url_for('admin.account', id=r.user_id) }}">{{ r.user_id }}</a></td>
+    <td class="nowrap">{% if r.display_name %}{{ r.display_name }}{% else %}<span class="none">（查無帳號）</span>{% endif %}</td>
+    <td class="mono nowrap">{{ r.client_ip or '' }}</td>
+    <td>{{ zone_tag(r.client_ip, zone) }}</td>
+    <td class="mono nowrap">{{ r.guid|mask_guids }}</td>
+    <td class="nowrap">{{ r.expires_at|dt('%H:%M:%S') }}</td>
+    <td class="nowrap">{{ r.consumed_at|dt }}</td>
+    <td class="mono nowrap">{{ r.consumed_by or '' }}</td>
+    <td class="muted"><span class="ua" title="{{ r.user_agent or '' }}">{{ r.user_agent or '' }}</span></td>
+  </tr>
+  {% else %}
+  <tr><td colspan="12" class="muted">沒有符合條件的紀錄</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<div class="result-bar"><span></span>{{ pager('admin.guid_log', page, pages, page_args) }}</div>
+{% endblock %}

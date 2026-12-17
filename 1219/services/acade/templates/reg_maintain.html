@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}成績維護{% endblock %}
+{% block body %}
+<form method="get" action="GradeMaintain.aspx" class="panel">
+  <label for="sno">學號</label><input type="text" name="sno" id="sno" value="{{ sno }}" size="12" />
+  <label for="sem">學期</label>
+  <select name="sem" id="sem"><option value="">全部</option>{% for m in sems %}<option value="{{ m.sem_code }}" {{ 'selected' if m.sem_code == sem_code }}>{{ m.name }}</option>{% endfor %}</select>
+  <input type="submit" value="查詢" />
+</form>
+{% if not_found %}<p class="lbl err">查無此學號</p>{% endif %}
+{% if s %}
+<table class="grid full" id="gvGrades">
+  <caption>{{ s.student_no }} {{ s.name }}（{{ s.class_name }}）</caption>
+  <tr><th>學期</th><th>課號</th><th>課程名稱</th><th>學分</th><th>學期成績</th><th>送出</th><th>功能</th></tr>
+  {% for r in rows %}
+  <tr>
+    <td>{{ r.sem_code }}</td><td>{{ r.course_code }}</td><td>{{ r.name }}</td><td class="center">{{ r.credits }}</td>
+    <td class="num">{{ '%g'|format(r.score) if r.score is not none }}</td><td class="center">{{ 'Y' if r.submitted else '' }}</td>
+    <td class="center">{% if r.score is not none %}<a href="GradeEdit.aspx?eid={{ r.enroll_id }}">更正</a>{% endif %}</td>
+  </tr>
+  {% else %}<tr><td colspan="7">無修課資料</td></tr>{% endfor %}
+</table>
+{% endif %}
+{% endblock %}

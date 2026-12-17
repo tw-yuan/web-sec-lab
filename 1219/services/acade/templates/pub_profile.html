@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}個人資料{% endblock %}
+{% block body %}
+{% if student %}
+<table class="grid form" id="dvProfile">
+  <tr><th>學號</th><td>{{ student.student_no }}</td></tr>
+  <tr><th>姓名</th><td>{{ student.name }}（{{ student.name_en }}）</td></tr>
+  <tr><th>系級</th><td>{{ student.dept_name }} {{ student.class_name }}</td></tr>
+  <tr><th>Email</th><td>{{ student.email }}</td></tr>
+  <tr><th>手機</th><td>{{ student.phone }}</td></tr>
+</table>
+{% elif teacher %}
+<table class="grid form" id="dvProfile">
+  <tr><th>帳號</th><td>{{ teacher.user_id }}</td></tr>
+  <tr><th>姓名</th><td>{{ teacher.name }}</td></tr>
+  <tr><th>系所</th><td>{{ teacher.dept_name or '' }}</td></tr>
+  <tr><th>職稱</th><td>{{ teacher.title }}</td></tr>
+  <tr><th>研究室</th><td>{{ teacher.office or '' }}</td></tr>
+  <tr><th>分機</th><td>{{ teacher.ext or '' }}</td></tr>
+  <tr><th>Email</th><td>{{ teacher.email or '' }}</td></tr>
+</table>
+{% elif sso_profile %}
+<table class="grid form" id="dvProfile">
+  <tr><th>帳號</th><td>{{ sso_profile.UserId }}</td></tr>
+  <tr><th>姓名</th><td>{{ sso_profile.DisplayName }}</td></tr>
+  <tr><th>單位</th><td>{{ sso_profile.UnitName }}</td></tr>
+  <tr><th>職稱</th><td>{{ sso_profile.Title }}</td></tr>
+  <tr><th>Email</th><td>{{ sso_profile.Email }}</td></tr>
+</table>
+{% else %}
+<p class="lbl err">無法取得個人資料</p>
+{% endif %}
+<table class="grid form" id="dvRoles">
+  <tr><th>系統權限</th><td>{{ g.user.role_label }}</td></tr>
+</table>
+{% endblock %}

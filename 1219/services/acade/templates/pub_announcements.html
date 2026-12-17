@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}公告事項{% endblock %}
+{% block body %}
+<table class="grid full" id="gvAnnouncements">
+  <tr><th>日期</th><th>對象</th><th>標題</th><th>發布者</th></tr>
+  {% for a in rows %}
+  <tr>
+    <td class="nowrap">{{ a.posted_at|roc }}</td>
+    <td class="nowrap">{{ {'ALL':'全體','STUDENT':'學生','TEACHER':'教師','STAFF':'教職員'}[a.audience] }}</td>
+    <td>{% if a.pinned %}<span class="pinned">[置頂]</span> {% endif %}<a href="Announcements.aspx?id={{ a.ann_id }}">{{ a.title }}</a></td>
+    <td class="nowrap">{{ a.posted_by }}</td>
+  </tr>
+  {% else %}<tr><td colspan="4">目前沒有公告</td></tr>{% endfor %}
+</table>
+{% endblock %}

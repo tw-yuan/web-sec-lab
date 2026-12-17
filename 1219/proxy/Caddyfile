@@ -1,0 +1,57 @@
+{
+	local_certs
+	https_port {$LAB_HTTPS_PORT}
+	http_port {$LAB_HTTP_PORT}
+	servers {
+		protocols h1 h2
+	}
+}
+
+(access_log) {
+	log {
+		output stdout
+		format json
+	}
+}
+
+(iis) {
+	header {
+		Server "Microsoft-IIS/10.0"
+		-Via
+		Strict-Transport-Security "max-age=31536000"
+	}
+}
+
+# Lab 根憑證（公開憑證，不含私鑰），方便學員匯入
+http://ca.nclu.edu.test {
+	root * /data/caddy/pki/authorities/local
+	@crt path /root.crt
+	handle @crt {
+		header Content-Disposition "attachment; filename=nclu-lab-root.crt"
+		file_server
+	}
+	handle {
+		respond 404
+	}
+}
+
+www.nclu.edu.test {
+	import access_log
+	header {
+		Server "Apache"
+		-Via
+	}
+	reverse_proxy www:8000
+}
+
+sso.nclu.edu.test {
+	import access_log
+	import iis
+	reverse_proxy sso:8000
+}
+
+acade.nclu.edu.test {
+	import access_log
+	import iis
+	reverse_proxy acade:8000
+}

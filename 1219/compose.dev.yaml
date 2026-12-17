@@ -1,0 +1,9 @@
+# 開發用：把 PostgreSQL 開到本機 15432，方便直接跑 flask 測試。
+# docker compose -f compose.yaml -f compose.dev.yaml up -d db seed
+services:
+  db:
+    networks: [campus, devnet]
+    ports:
+      - "127.0.0.1:15432:5432"
+networks:
+  devnet: {}

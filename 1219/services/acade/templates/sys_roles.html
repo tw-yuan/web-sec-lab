@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}權限管理{% endblock %}
+{% block body %}
+<form method="post" action="Roles.aspx" class="panel">
+  {{ webforms_fields('Roles.aspx') }}
+  <input type="hidden" name="action" value="grant" />
+  <label for="user_id">帳號</label><input type="text" name="user_id" id="user_id" size="14" maxlength="20" />
+  <label for="role">權限</label>
+  <select name="role" id="role">{% for r in grantable %}<option value="{{ r }}">{{ ROLE_NAMES[r] }}</option>{% endfor %}</select>
+  <input type="submit" value="授予" />
+</form>
+<table class="grid" id="gvRoles">
+  <tr><th>帳號</th><th>權限</th><th>授予者</th><th>授予時間</th><th>功能</th></tr>
+  {% for r in rows %}
+  <tr>
+    <td>{{ r.user_id }}</td><td>{{ ROLE_NAMES[r.role] }}（{{ r.role }}）</td><td>{{ r.granted_by or '' }}</td><td class="nowrap">{{ r.granted_at|dt('%Y/%m/%d %H:%M') }}</td>
+    <td><form method="post" action="Roles.aspx">{{ csrf_field() }}<input type="hidden" name="action" value="revoke" /><input type="hidden" name="user_id" value="{{ r.user_id }}" /><input type="hidden" name="role" value="{{ r.role }}" /><input type="submit" value="移除" onclick="return confirm('確定移除？');" /></form></td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

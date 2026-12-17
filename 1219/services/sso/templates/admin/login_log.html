@@ -1,0 +1,38 @@
+{% extends "admin/_layout.html" %}
+{% from "_macros.html" import zone_tag, pager, ok_badge %}
+{% import "admin/_filters.html" as fl %}
+{% block title %}登入紀錄{% endblock %}
+{% block admin %}
+<h1 class="page-title">Portal 登入紀錄</h1>
+<form class="filters" method="get">
+  {{ fl.text(f, 'user', '帳號') }}
+  {{ fl.text(f, 'ip', '來源 IP') }}
+  {{ fl.select(f, 'zone', '網路', fl.zones) }}
+  {{ fl.select(f, 'result', '結果', [('', '全部'), ('ok', '成功'), ('fail', '失敗')]) }}
+  {{ fl.dates(f) }}
+  <button class="btn" type="submit">查詢</button>
+</form>
+<div class="result-bar"><span>共 {{ total }} 筆</span>{{ pager('admin.login_log', page, pages, page_args) }}</div>
+<div class="table-wrap">
+<table class="data">
+  <thead><tr><th scope="col">時間</th><th scope="col">帳號</th><th scope="col">姓名</th><th scope="col">結果</th><th scope="col">說明</th><th scope="col">來源 IP</th><th scope="col">網路</th><th scope="col">User-Agent</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr>
+    <td class="nowrap">{{ r.ts|dt }}</td>
+    <td class="mono">{% if r.user_id %}<a href="{{ url_for('admin.account', id=r.user_id) }}">{{ r.user_id }}</a>{% endif %}</td>
+    <td class="nowrap">{% if r.display_name %}{{ r.display_name }}{% else %}<span class="none">（查無帳號）</span>{% endif %}</td>
+    <td>{{ ok_badge(r.success) }}</td>
+    <td>{{ r.reason or '' }}</td>
+    <td class="mono nowrap">{{ r.client_ip or '' }}</td>
+    <td>{{ zone_tag(r.client_ip, zone) }}</td>
+    <td class="muted"><span class="ua" title="{{ r.user_agent or '' }}">{{ r.user_agent or '' }}</span></td>
+  </tr>
+  {% else %}
+  <tr><td colspan="8" class="muted">沒有符合條件的紀錄</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<div class="result-bar"><span></span>{{ pager('admin.login_log', page, pages, page_args) }}</div>
+{% endblock %}

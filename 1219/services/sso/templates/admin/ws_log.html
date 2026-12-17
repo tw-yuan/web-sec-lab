@@ -1,0 +1,47 @@
+{% extends "admin/_layout.html" %}
+{% from "_macros.html" import zone_tag, pager %}
+{% import "admin/_filters.html" as fl %}
+{% block title %}Web Service 呼叫紀錄{% endblock %}
+{% block admin %}
+<h1 class="page-title">Web Service 呼叫紀錄</h1>
+<form class="filters" method="get">
+  {{ fl.select(f, 'op', 'Operation', op_options) }}
+  {{ fl.select(f, 'client', 'ClientId', client_options) }}
+  {{ fl.text(f, 'ip', '呼叫端 IP') }}
+  {{ fl.select(f, 'zone', '網路', fl.zones) }}
+  {{ fl.select(f, 'fault', 'Fault', [('', '全部'), ('yes', '有'), ('no', '無')]) }}
+  {{ fl.dates(f) }}
+  <button class="btn" type="submit">查詢</button>
+</form>
+<div class="result-bar">
+  <span>共 {{ total }} 筆　<a href="{{ url_for('admin.ws_log', **page_args(format='csv')) }}">匯出 CSV</a></span>
+  {{ pager('admin.ws_log', page, pages, page_args) }}
+</div>
+<div class="table-wrap">
+<table class="data">
+  <thead><tr>
+    <th scope="col">時間</th><th scope="col">呼叫端 IP</th><th scope="col">網路</th><th scope="col">Operation</th><th scope="col">ClientId</th>
+    <th scope="col">SOAP</th><th scope="col">參數</th><th scope="col">結果</th><th scope="col">Fault</th><th scope="col">User-Agent</th>
+  </tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr {% if r.operation == 'GetGUIDValue' and not r.fault %}class="is-ws"{% endif %}>
+    <td class="nowrap">{{ r.ts|dt }}</td>
+    <td class="mono nowrap">{{ r.client_ip or '' }}</td>
+    <td>{{ zone_tag(r.client_ip, zone) }}</td>
+    <td class="mono">{{ r.operation or '' }}</td>
+    <td class="mono">{% if r.client_id %}{{ r.client_id }}{% else %}<span class="none">（未帶）</span>{% endif %}</td>
+    <td class="nowrap">{{ r.soap_version or '' }}</td>
+    <td class="mono wrap">{% if r.params %}{% for k, v in r.params.items() %}{{ k }}={{ (v if v is not none else 'null')|mask_guids }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}</td>
+    <td class="mono wrap">{{ r.result|mask_guids }}</td>
+    <td class="wrap">{{ r.fault or '' }}</td>
+    <td class="muted"><span class="ua" title="{{ r.user_agent or '' }}">{{ r.user_agent or '' }}</span></td>
+  </tr>
+  {% else %}
+  <tr><td colspan="10" class="muted">沒有符合條件的紀錄</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<div class="result-bar"><span></span>{{ pager('admin.ws_log', page, pages, page_args) }}</div>
+{% endblock %}

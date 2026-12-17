@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Session 管理{% endblock %}
+{% block body %}
+<div class="panel">{% if show_all %}<a href="Sessions.aspx">只顯示有效 Session</a>{% else %}<a href="Sessions.aspx?all=1">顯示全部</a>{% endif %}</div>
+<table class="grid full" id="gvSessions">
+  <tr><th>Session ID</th><th>帳號</th><th>權限</th><th>建立時間</th><th>最後存取</th><th>到期</th><th>來源 IP</th><th>狀態</th><th>功能</th></tr>
+  {% for r in rows %}
+  <tr>
+    <td class="nowrap">{{ r.session_id }}</td><td>{{ r.user_id }}</td><td>{{ r.roles|join(',') }}</td>
+    <td class="nowrap">{{ r.created_at|dt }}</td><td class="nowrap">{{ r.last_seen|dt }}</td><td class="nowrap">{{ r.expires_at|dt }}</td>
+    <td>{{ r.client_ip or '' }}</td><td>{{ '已撤銷' if r.revoked else '有效' }}</td>
+    <td>{% if not r.revoked %}<form method="post" action="Sessions.aspx">{{ csrf_field() }}<input type="hidden" name="session_id" value="{{ r.session_id }}" /><input type="submit" value="撤銷" /></form>{% endif %}</td>
+  </tr>
+  {% else %}<tr><td colspan="9">查無資料</td></tr>{% endfor %}
+</table>
+{% endblock %}

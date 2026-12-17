@@ -1,0 +1,42 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-Hant-TW">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>國立青嵐大學 教務資訊系統</title>
+<link href="/NCLU/Content/Site.css" rel="stylesheet" type="text/css" />
+</head>
+<body class="login">
+<form method="post" action="Login.aspx" id="form1">
+<div class="aspNetHidden">
+{{ webforms_fields('Login.aspx') }}
+</div>
+<div class="login-wrap">
+  <div class="login-head">
+    <img src="/NCLU/Content/nclu-logo.svg" alt="" />
+    <div>
+      <div class="t1">國立青嵐大學</div>
+      <div class="t2">教務資訊系統</div>
+    </div>
+  </div>
+  <div class="login-body">
+    <table>
+      <tr>
+        <th><label for="txtUserId">帳號</label></th>
+        <td><input name="txtUserId" type="text" id="txtUserId" value="{{ user_id }}" maxlength="30" autocomplete="username" /></td>
+      </tr>
+      <tr>
+        <th><label for="txtPassword">密碼</label></th>
+        <td><input name="txtPassword" type="password" id="txtPassword" maxlength="64" autocomplete="current-password" /></td>
+      </tr>
+    </table>
+    <div class="actions"><input type="submit" name="btnLogin" value="登入" id="btnLogin" /></div>
+    <div class="sso"><a href="{{ sso_login_url }}" id="lnkSSO">由校務單一入口登入</a></div>
+  </div>
+  <div class="login-foot">教務處 分機 1110–1130 ｜ 系統問題請洽計網中心 分機 1611</div>
+</div>
+</form>
+{% if alert %}<script type="text/javascript">alert('{{ alert }}');</script>{% endif %}
+{% if redirect_main %}<script type="text/javascript">top.location.href = 'MainFrame.aspx';</script>{% endif %}
+</body>
+</html>

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}成績登錄{% endblock %}
+{% block body %}
+<table class="grid form" id="dvCourse">
+  <tr><th>課程</th><td>{{ c.sem_name }} {{ c.course_code }} {{ c.name }}（{{ c.credits }} 學分）</td></tr>
+  <tr><th>狀態</th><td>{% if locked %}已送出（鎖定）{% elif not c.grade_open %}非成績登錄期間{% else %}登錄中{% endif %}</td></tr>
+</table>
+<form method="post" action="GradeEntry.aspx?id={{ c.course_id }}">
+{{ webforms_fields('GradeEntry.aspx') }}
+<table class="grid" id="gvGrades">
+  <tr><th>序</th><th>學號</th><th>姓名</th><th>班級</th><th>期中 40%</th><th>期末 60%</th><th>學期成績</th></tr>
+  {% for r in rows %}{% set eid = r.enroll_id %}
+  <tr>
+    <td class="num">{{ loop.index }}</td><td>{{ r.student_no }}</td><td>{{ r.name }}</td><td>{{ r.class_name }}</td>
+    {% for key, field in [('mid', 'midterm'), ('fin', 'final'), ('score', 'score')] %}
+    {% set value = form.get(key ~ '_' ~ eid) if form else ('%g'|format(r[field]) if r[field] is not none else '') %}
+    <td class="num {{ 'err' if eid in errors }}">{% if editable %}<input class="score" type="text" inputmode="decimal" name="{{ key }}_{{ eid }}" value="{{ value }}" aria-label="{{ r.name }} {{ {'mid':'期中','fin':'期末','score':'學期成績'}[key] }}" />{% else %}{{ value }}{% endif %}</td>
+    {% endfor %}
+  </tr>
+  {% else %}<tr><td colspan="7">無修課學生</td></tr>{% endfor %}
+</table>
+{% if editable %}
+<button type="submit" name="action" value="save">暫存</button>
+<button type="submit" name="action" value="submit" onclick="return confirm('送出後無法再修改，確定送出？');">送出</button>
+{% endif %}
+</form>
+<p><a href="Courses.aspx?sem={{ c.sem_code }}">回授課課程</a></p>
+{% endblock %}

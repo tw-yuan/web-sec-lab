@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}公告事項{% endblock %}
+{% block body %}
+<table class="grid form full" id="dvAnnouncement">
+  <tr><th>標題</th><td>{{ ann.title }}</td></tr>
+  <tr><th>發布日期</th><td>{{ ann.posted_at|dt('%Y/%m/%d %H:%M') }}</td></tr>
+  <tr><th>發布者</th><td>{{ ann.posted_by }}</td></tr>
+  <tr><th>內容</th><td class="pre">{{ ann.body }}</td></tr>
+</table>
+<a href="Announcements.aspx">回公告列表</a>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}修課名單{% endblock %}
+{% block body %}
+<table class="grid form" id="dvCourse">
+  <tr><th>課程</th><td>{{ c.sem_name }} {{ c.course_code }} {{ c.name }}</td></tr>
+  <tr><th>人數</th><td>{{ rows|length }}</td></tr>
+</table>
+<table class="grid full" id="gvRoster">
+  <tr><th>序</th><th>學號</th><th>姓名</th><th>系所</th><th>班級</th><th>Email</th></tr>
+  {% for r in rows %}
+  <tr><td class="num">{{ loop.index }}</td><td>{{ r.student_no }}</td><td>{{ r.name }}</td><td>{{ r.dept_name }}</td><td>{{ r.class_name }}</td><td>{{ r.email }}</td></tr>
+  {% else %}<tr><td colspan="6">無修課學生</td></tr>{% endfor %}
+</table>
+<a href="Courses.aspx?sem={{ c.sem_code }}">回授課課程</a>
+{% endblock %}

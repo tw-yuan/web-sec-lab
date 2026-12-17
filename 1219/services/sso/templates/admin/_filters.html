@@ -1,0 +1,13 @@
+{% macro text(f, name, label, placeholder='') -%}
+<div class="field"><label for="f-{{ name }}">{{ label }}</label><input type="text" id="f-{{ name }}" name="{{ name }}" value="{{ f.get(name, '') }}" placeholder="{{ placeholder }}">{% if f.get(name ~ '_error') %}<span class="small" style="color:#7d0a1c">{{ f[name ~ '_error'] }}</span>{% endif %}</div>
+{%- endmacro %}
+{% macro select(f, name, label, options) -%}
+<div class="field"><label for="f-{{ name }}">{{ label }}</label><select id="f-{{ name }}" name="{{ name }}">
+{% for value, text in options %}<option value="{{ value }}" {% if f.get(name, '') == value %}selected{% endif %}>{{ text }}</option>{% endfor %}
+</select></div>
+{%- endmacro %}
+{% macro dates(f) -%}
+<div class="field"><label for="f-from">起日</label><input type="date" id="f-from" name="from" value="{{ f.get('from', '') }}"></div>
+<div class="field"><label for="f-to">迄日</label><input type="date" id="f-to" name="to" value="{{ f.get('to', '') }}"></div>
+{%- endmacro %}
+{% set zones = [('', '全部'), ('external', '校外'), ('lan', '校園網路'), ('server', '校內伺服器')] %}

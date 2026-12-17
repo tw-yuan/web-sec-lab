@@ -1,0 +1,66 @@
+{% extends "admin/_layout.html" %}
+{% from "_macros.html" import csrf, issuer_badge, zone_tag, ok_badge %}
+{% block title %}{{ a.user_id }}{% endblock %}
+{% block admin %}
+<h1 class="page-title">{{ a.display_name }} <span class="mono muted">{{ a.user_id }}</span></h1>
+{% if done %}<p class="notice" role="status">{{ done }}</p>{% endif %}
+<div class="grid-2">
+  <section class="card profile">
+    <dl>
+      <dt>身分</dt><dd>{{ types.get(a.account_type, a.account_type) }}</dd>
+      <dt>單位</dt><dd>{{ a.unit_name or '' }}</dd>
+      <dt>職稱</dt><dd>{{ a.title or '' }}</dd>
+      <dt>Email</dt><dd>{{ a.email or '' }}</dd>
+      <dt>狀態</dt><dd>{% if a.status != 'active' %}停用{% elif a.locked %}鎖定至 {{ a.locked_until|dt }}{% else %}啟用{% endif %}</dd>
+      <dt>連續失敗</dt><dd>{{ a.failed_logins }}</dd>
+      <dt>最後登入</dt><dd>{{ a.last_login_at|dt }}</dd>
+      <dt>密碼變更</dt><dd>{{ a.password_changed_at|dt }}</dd>
+      <dt>SSO 管理者</dt><dd>{{ '是' if a.is_sso_admin else '否' }}</dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>帳號操作</h2>
+    <div class="actions">
+      {% if a.locked %}<form method="post">{{ csrf() }}<button class="btn btn-light" name="action" value="unlock">解除鎖定</button></form>{% endif %}
+      <form method="post">{{ csrf() }}<button class="btn btn-light" name="action" value="revoke">強制登出（{{ sessions|length }}）</button></form>
+      {% if a.status == 'active' %}
+        {% if a.user_id != g.user.user_id %}<form method="post">{{ csrf() }}<button class="btn btn-danger" name="action" value="disable">停用帳號</button></form>{% endif %}
+      {% else %}
+        <form method="post">{{ csrf() }}<button class="btn" name="action" value="enable">啟用帳號</button></form>
+      {% endif %}
+    </div>
+  </section>
+</div>
+
+<h2 style="margin-top:2rem">GUID 簽發</h2>
+<div class="table-wrap">
+<table class="data">
+  <thead><tr><th scope="col">簽發時間</th><th scope="col">來源</th><th scope="col">對象</th><th scope="col">呼叫端 IP</th><th scope="col">網路</th><th scope="col">GUID</th><th scope="col">使用時間</th><th scope="col">使用端</th></tr></thead>
+  <tbody>
+  {% for r in guids %}
+  <tr {% if r.issuer == 'WS' %}class="is-ws"{% endif %}>
+    <td class="nowrap">{{ r.created_at|dt }}</td><td>{{ issuer_badge(r.issuer) }}</td><td>{{ r.audience or '—' }}</td>
+    <td class="mono nowrap">{{ r.client_ip or '' }}</td><td>{{ zone_tag(r.client_ip, zone) }}</td>
+    <td class="mono nowrap">{{ r.guid|mask_guids }}</td><td class="nowrap">{{ r.consumed_at|dt }}</td><td class="mono">{{ r.consumed_by or '' }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="8" class="muted">沒有紀錄</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<h2 style="margin-top:2rem">登入紀錄</h2>
+<div class="table-wrap">
+<table class="data">
+  <thead><tr><th scope="col">時間</th><th scope="col">結果</th><th scope="col">說明</th><th scope="col">來源 IP</th><th scope="col">網路</th></tr></thead>
+  <tbody>
+  {% for r in logins %}
+  <tr><td class="nowrap">{{ r.ts|dt }}</td><td>{{ ok_badge(r.success) }}</td><td>{{ r.reason or '' }}</td><td class="mono nowrap">{{ r.client_ip or '' }}</td><td>{{ zone_tag(r.client_ip, zone) }}</td></tr>
+  {% else %}
+  <tr><td colspan="5" class="muted">沒有紀錄</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

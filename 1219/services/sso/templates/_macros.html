@@ -1,0 +1,46 @@
+{% macro aspnet_fields(page) -%}
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="{{ viewstate(page) }}">
+<input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="{{ viewstate_generator(page) }}">
+<input type="hidden" name="__EVENTVALIDATION" id="__EVENTVALIDATION" value="{{ eventvalidation(page) }}">
+<input type="hidden" name="__RequestVerificationToken" value="{{ csrf_token() }}">
+{%- endmacro %}
+
+{% macro csrf() -%}
+<input type="hidden" name="__RequestVerificationToken" value="{{ csrf_token() }}">
+{%- endmacro %}
+
+{% macro pager(endpoint, page, pages, page_args) -%}
+{% if pages > 1 %}
+<nav class="pager" aria-label="分頁">
+  {% if page > 1 %}<a href="{{ url_for(endpoint, **page_args(page=page-1)) }}" rel="prev">上一頁</a>{% endif %}
+  <span aria-current="page">{{ page }} / {{ pages }}</span>
+  {% if page < pages %}<a href="{{ url_for(endpoint, **page_args(page=page+1)) }}" rel="next">下一頁</a>{% endif %}
+</nav>
+{% endif %}
+{%- endmacro %}
+
+{% macro issuer_badge(issuer) -%}
+{% if issuer == 'WS' %}<span class="badge badge-ws">WS</span>{% else %}<span class="badge badge-portal">{{ issuer }}</span>{% endif %}
+{%- endmacro %}
+
+{% macro zone_tag(ip, zone) -%}
+{% set z = zone(ip) %}<span class="zone zone-{{ z }}">{{ z }}</span>
+{%- endmacro %}
+
+{% macro ok_badge(success) -%}
+{% if success %}<span class="badge badge-ok">成功</span>{% else %}<span class="badge badge-fail">失敗</span>{% endif %}
+{%- endmacro %}
+
+{% macro icon(name) -%}
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{% if name == 'book' %}<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M8 7h8M8 11h6"/>
+{% elif name == 'users' %}<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.3.2 4 1.8 4.5 4.5"/>
+{% elif name == 'clock' %}<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>
+{% elif name == 'file' %}<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>
+{% elif name == 'box' %}<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>
+{% elif name == 'car' %}<path d="M5 17h14v-4.5l-2-5H7l-2 5z"/><circle cx="8" cy="17.5" r="1.8"/><circle cx="16" cy="17.5" r="1.8"/><path d="M5 12.5h14"/>
+{% elif name == 'mail' %}<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6 8.5 7 8.5-7"/>
+{% elif name == 'refresh' %}<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>
+{% else %}<circle cx="12" cy="12" r="8"/>{% endif %}
+</svg>
+{%- endmacro %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}登入紀錄{% endblock %}
+{% block body %}
+<form method="get" action="LoginLog.aspx" class="panel">
+  <label for="user_id">帳號</label><input type="text" name="user_id" id="user_id" value="{{ uid }}" size="12" />
+  <label for="method">方式</label>
+  <select name="method" id="method"><option value="">全部</option>{% for m in ['GUID', 'PASSWORD'] %}<option {{ 'selected' if m == method }}>{{ m }}</option>{% endfor %}</select>
+  <label for="result">結果</label>
+  <select name="result" id="result"><option value="">全部</option><option value="ok" {{ 'selected' if result == 'ok' }}>成功</option><option value="fail" {{ 'selected' if result == 'fail' }}>失敗</option></select>
+  <label for="ip">來源 IP</label><input type="text" name="ip" id="ip" value="{{ ip }}" size="15" />
+  <input type="submit" value="查詢" />
+</form>
+<table class="grid full" id="gvLoginLog">
+  <tr><th>時間</th><th>帳號</th><th>方式</th><th>GUID</th><th>來源 IP</th><th>結果</th><th>原因</th><th>User-Agent</th></tr>
+  {% for r in rows %}
+  <tr>
+    <td class="nowrap">{{ r.ts|dt }}</td><td>{{ r.user_id or '' }}</td><td>{{ r.method }}</td><td class="nowrap">{{ r.guid|mask_guids }}</td>
+    <td>{{ r.client_ip or '' }}</td><td class="center">{% if r.success %}成功{% else %}<span class="fail">失敗</span>{% endif %}</td>
+    <td>{{ r.reason or '' }}</td><td class="muted">{{ r.user_agent or '' }}</td>
+  </tr>
+  {% else %}<tr><td colspan="8">查無資料</td></tr>{% endfor %}
+</table>
+{% endblock %}

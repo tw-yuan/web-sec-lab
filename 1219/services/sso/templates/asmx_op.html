@@ -1,0 +1,42 @@
+<html>
+
+    <head><link rel="alternate" type="text/xml" href="/SSOWS/SSOGUID.asmx?disco" />
+
+    {% include "_asmx_style.html" %}
+
+    <title>
+	{{ service }} Web Service
+</title></head>
+
+  <body>
+
+    <div id="content">
+
+      <p class="heading1">{{ service }}</p><br>
+
+      <span>
+          <p class="intro">Click <a href="SSOGUID.asmx">here</a> for a complete list of operations.</p>
+          <h2>{{ op }}</h2>
+          <p class="intro"></p>
+
+          <h3>Test</h3>
+          The test form is only available for requests from the local machine.
+
+          <span>
+              <h3>SOAP 1.1</h3>
+              <p>The following is a sample SOAP 1.1 request and response.  The <font class=value>placeholders</font> shown need to be replaced with actual values.</p>
+              <pre>{{ req11 }}</pre>
+              <pre>{{ resp11 }}</pre>
+          </span>
+
+          <span>
+              <h3>SOAP 1.2</h3>
+              <p>The following is a sample SOAP 1.2 request and response.  The <font class=value>placeholders</font> shown need to be replaced with actual values.</p>
+              <pre>{{ req12 }}</pre>
+              <pre>{{ resp12 }}</pre>
+          </span>
+      </span>
+    </div>
+
+  </body>
+</html>

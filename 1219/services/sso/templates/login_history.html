@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_macros.html" import zone_tag, ok_badge %}
+{% block title %}登入紀錄{% endblock %}
+{% block main %}
+<h1 class="page-title">登入紀錄</h1>
+<div class="table-wrap">
+<table class="data">
+  <thead><tr><th scope="col">時間</th><th scope="col">結果</th><th scope="col">來源 IP</th><th scope="col">網路</th><th scope="col">說明</th><th scope="col">瀏覽器</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr>
+    <td class="nowrap">{{ r.ts|dt }}</td>
+    <td>{{ ok_badge(r.success) }}</td>
+    <td class="mono nowrap">{{ r.client_ip or '' }}</td>
+    <td>{{ zone_tag(r.client_ip, zone) }}</td>
+    <td>{{ r.reason or '' }}</td>
+    <td class="muted"><span class="ua" title="{{ r.user_agent or '' }}">{{ r.user_agent or '' }}</span></td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6" class="muted">沒有紀錄</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

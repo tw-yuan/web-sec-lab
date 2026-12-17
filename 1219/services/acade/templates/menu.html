@@ -1,0 +1,54 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-Hant-TW">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<title>功能選單</title>
+<link href="/NCLU/Content/Site.css" rel="stylesheet" type="text/css" />
+<base target="main" />
+</head>
+<body class="menu">
+<nav aria-label="功能選單">
+<details open><summary>公用功能</summary><ul>
+  <li><a href="Home.aspx">首頁</a></li>
+  <li><a href="PUB/Announcements.aspx">公告事項</a></li>
+  <li><a href="PUB/CourseQuery.aspx">全校課程查詢</a></li>
+  <li><a href="PUB/Profile.aspx">個人資料</a></li>
+</ul></details>
+{% if g.user.has('STU') %}
+<details open><summary>學生專區</summary><ul>
+  <li><a href="STU/StudentInfo.aspx">學籍資料</a></li>
+  <li><a href="STU/Timetable.aspx">課表查詢</a></li>
+  <li><a href="STU/Grades.aspx">歷年成績</a></li>
+  <li><a href="STU/Enroll.aspx">加退選</a></li>
+</ul></details>
+{% endif %}
+{% if g.user.has('TCH') %}
+<details open><summary>教師專區</summary><ul>
+  <li><a href="TCH/Courses.aspx">授課課程</a></li>
+</ul></details>
+{% endif %}
+{% if g.user.has('REG') %}
+<details open><summary>註冊組</summary><ul>
+  <li><a href="REG/StudentQuery.aspx">學生學籍查詢</a></li>
+  <li><a href="REG/GradeMaintain.aspx">成績維護</a></li>
+  <li><a href="REG/Corrections.aspx">成績更正紀錄</a></li>
+</ul></details>
+{% endif %}
+{% if g.user.has('CRS') %}
+<details open><summary>課務組</summary><ul>
+  <li><a href="CRS/Courses.aspx">開課管理</a></li>
+  <li><a href="CRS/Periods.aspx">選課及成績登錄期間</a></li>
+</ul></details>
+{% endif %}
+{% if g.user.has('SYS') %}
+<details open><summary>系統管理</summary><ul>
+  <li><a href="SYS/Roles.aspx">權限管理</a></li>
+  <li><a href="SYS/LoginLog.aspx">登入紀錄</a></li>
+  <li><a href="SYS/Sessions.aspx">Session 管理</a></li>
+  <li><a href="SYS/Params.aspx">系統參數</a></li>
+</ul></details>
+{% endif %}
+<ul><li><a href="Logout.aspx" target="_top">登出</a></li></ul>
+</nav>
+</body>
+</html>

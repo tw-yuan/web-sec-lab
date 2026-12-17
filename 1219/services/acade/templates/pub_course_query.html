@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}全校課程查詢{% endblock %}
+{% block body %}
+<form method="get" action="CourseQuery.aspx" class="panel">
+  <label for="sem">學期</label>
+  <select name="sem" id="sem">{% for s in sems %}<option value="{{ s.sem_code }}" {{ 'selected' if s.sem_code == sem_code }}>{{ s.name }}</option>{% endfor %}</select>
+  <label for="dept">系所</label>
+  <select name="dept" id="dept"><option value="">全部</option>{% for d in depts %}<option value="{{ d.dept_code }}" {{ 'selected' if d.dept_code == dept }}>{{ d.name }}</option>{% endfor %}</select>
+  <label for="q">關鍵字</label>
+  <input type="text" name="q" id="q" value="{{ q }}" size="16" />
+  <input type="submit" value="查詢" />
+</form>
+<table class="grid full" id="gvCourses">
+  <tr><th>課號</th><th>課程名稱</th><th>開課系所</th><th>學分</th><th>必選修</th><th>授課教師</th><th>上課時間</th><th>教室</th><th>人數</th></tr>
+  {% for c in rows %}
+  <tr>
+    <td class="nowrap">{{ c.course_code }}</td>
+    <td><a href="Course.aspx?id={{ c.course_id }}">{{ c.name }}</a></td>
+    <td>{{ c.dept_name }}</td>
+    <td class="center">{{ c.credits }}</td>
+    <td class="center">{{ c.req_type }}</td>
+    <td>{{ c.teacher_name or '' }}</td>
+    <td class="nowrap">{{ c.schedule }}</td>
+    <td class="nowrap">{{ c.room or '' }}</td>
+    <td class="num nowrap">{{ c.enrolled }}/{{ c.capacity }}</td>
+  </tr>
+  {% else %}<tr><td colspan="9">查無資料</td></tr>{% endfor %}
+</table>
+{% endblock %}

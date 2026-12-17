@@ -1,0 +1,12 @@
+<ol class="news-list">
+{% for n in news %}
+  <li>
+    <time datetime="{{ n.published_at.isoformat() }}">{{ n.published_at|roc }}</time>
+    <span class="tag">{{ n.category }}</span>
+    <a href="{{ url_for('news_detail', news_id=n.news_id) }}">{% if n.pinned %}<span class="pin">置頂</span>{% endif %}{{ n.title }}</a>
+    {% if n.unit_name %}<span class="unit">{{ n.unit_name }}</span>{% endif %}
+  </li>
+{% else %}
+  <li class="empty">目前沒有消息</li>
+{% endfor %}
+</ol>

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}學籍及成績資料{% endblock %}
+{% block body %}
+<table class="grid form" id="dvStudent">
+  <tr><th>學號</th><td>{{ s.student_no }}</td><th>姓名</th><td>{{ s.name }}（{{ s.name_en }}）</td></tr>
+  <tr><th>系所班級</th><td>{{ s.dept_name }} {{ s.class_name }}</td><th>學籍狀態</th><td>{{ s.status }}</td></tr>
+  <tr><th>性別</th><td>{{ s.gender }}</td><th>出生日期</th><td>{{ s.birthday|roc }}</td></tr>
+  <tr><th>身分證字號</th><td>{{ s.id_masked }}</td><th>入學年度</th><td>{{ s.enroll_year }}</td></tr>
+  <tr><th>手機</th><td>{{ s.phone }}</td><th>Email</th><td>{{ s.email }}</td></tr>
+  <tr><th>通訊地址</th><td colspan="3">{{ s.address }}</td></tr>
+  <tr><th>監護人</th><td colspan="3">{{ s.guardian_name }}（{{ s.guardian_phone }}）</td></tr>
+</table>
+<table class="grid full" id="gvTranscript">
+  <caption>修課及成績</caption>
+  <tr><th>學期</th><th>課號</th><th>課程名稱</th><th>學分</th><th>期中</th><th>期末</th><th>學期成績</th><th>送出</th><th>最後修改</th><th>功能</th></tr>
+  {% for r in rows %}
+  <tr>
+    <td>{{ r.sem_code }}</td><td>{{ r.course_code }}</td><td>{{ r.name }}</td><td class="center">{{ r.credits }}</td>
+    <td class="num">{{ '%g'|format(r.midterm) if r.midterm is not none }}</td>
+    <td class="num">{{ '%g'|format(r.final) if r.final is not none }}</td>
+    <td class="num">{{ '%g'|format(r.score) if r.score is not none }}</td>
+    <td class="center">{{ 'Y' if r.submitted else '' }}</td>
+    <td class="nowrap">{{ r.updated_by or '' }} {{ r.updated_at|dt('%Y/%m/%d') }}</td>
+    <td class="center">{% if r.score is not none %}<a href="GradeEdit.aspx?eid={{ r.enroll_id }}">更正</a>{% endif %}</td>
+  </tr>
+  {% else %}<tr><td colspan="10">無修課資料</td></tr>{% endfor %}
+</table>
+<a href="StudentQuery.aspx?sno={{ s.student_no }}">回查詢</a>
+{% endblock %}

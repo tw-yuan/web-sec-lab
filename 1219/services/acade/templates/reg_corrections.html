@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}成績更正紀錄{% endblock %}
+{% block body %}
+<form method="get" action="Corrections.aspx" class="panel">
+  <label for="sno">學號</label><input type="text" name="sno" id="sno" value="{{ sno }}" size="12" />
+  <label for="operator">承辦人</label><input type="text" name="operator" id="operator" value="{{ operator }}" size="10" />
+  <input type="submit" value="查詢" />
+</form>
+<table class="grid full" id="gvCorrections">
+  <tr><th>更正時間</th><th>學號</th><th>姓名</th><th>學期</th><th>課程</th><th>原成績</th><th>新成績</th><th>理由</th><th>承辦人</th><th>備註</th></tr>
+  {% for r in rows %}
+  <tr>
+    <td class="nowrap">{{ r.created_at|dt('%Y/%m/%d %H:%M') }}</td><td>{{ r.student_no }}</td><td>{{ r.student_name }}</td>
+    <td>{{ r.sem_code }}</td><td>{{ r.course_code }} {{ r.course_name }}</td>
+    <td class="num">{{ '%g'|format(r.old_score) if r.old_score is not none }}</td><td class="num">{{ '%g'|format(r.new_score) if r.new_score is not none }}</td>
+    <td>{{ r.reason }}</td><td>{{ r.operator }}</td><td>{{ r.note or '' }}</td>
+  </tr>
+  {% else %}<tr><td colspan="10">查無資料</td></tr>{% endfor %}
+</table>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }}－{% endblock %}
+{% block main %}
+<article class="prose doc">
+  {% if item.unit_code %}<p class="crumbs"><a href="{{ url_for('unit_detail', unit_code=item.unit_code) }}">{{ item.unit_name }}</a></p>{% endif %}
+  <h1>{{ item.title }}</h1>
+  <p class="meta">更新日期 <time datetime="{{ item.updated_at.isoformat() }}">{{ item.updated_at|roc }}</time></p>
+  {{ body }}
+</article>
+{% endblock %}

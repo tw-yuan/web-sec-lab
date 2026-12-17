@@ -1,0 +1,1 @@
+# 教務系統只用 common/requirements.txt 的套件

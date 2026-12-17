@@ -1,0 +1,33 @@
+{% from "_macros.html" import csrf %}<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}校務單一入口{% endblock %}｜國立青嵐大學</title>
+<link rel="icon" href="{{ url_for('static', filename='nclu-logo.svg') }}" type="image/svg+xml">
+<link rel="stylesheet" href="{{ url_for('static', filename='portal.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="{{ url_for('portal.default') }}">
+      <img src="{{ url_for('static', filename='nclu-logo.svg') }}" alt="">
+      <div><strong>國立青嵐大學</strong><span>校務單一入口</span></div>
+    </a>
+    {% if g.user %}
+    <nav class="usernav" aria-label="使用者選單">
+      <span class="who">{{ g.user.display_name }}（{{ g.user.user_id }}）</span>
+      {% if g.user.is_sso_admin %}<a href="{{ url_for('admin.overview') }}">管理後台</a>{% endif %}
+      <a href="{{ url_for('portal.login_history') }}">登入紀錄</a>
+      <a href="{{ url_for('portal.change_password') }}">變更密碼</a>
+      <form method="post" action="{{ url_for('portal.logout') }}">{{ csrf() }}<button type="submit">登出</button></form>
+    </nav>
+    {% endif %}
+  </div>
+</header>
+<main id="main">
+{% block main %}{% endblock %}
+</main>
+<footer class="site-footer"><div>國立青嵐大學 計算機與網路中心　服務專線 037-361601</div></footer>
+</body>
+</html>

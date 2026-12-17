@@ -1,0 +1,42 @@
+<html>
+
+    <head><link rel="alternate" type="text/xml" href="/SSOWS/SSOGUID.asmx?disco" />
+
+    {% include "_asmx_style.html" %}
+
+    <title>
+	{{ service }} Web Service
+</title></head>
+
+  <body>
+
+    <div id="content">
+
+      <p class="heading1">{{ service }}</p><br>
+
+      <span>
+          <p class="intro">The following operations are supported.  For a formal definition, please review the <a href="SSOGUID.asmx?WSDL">Service Description</a>. </p>
+
+          <ul>
+            {% for op in ops %}
+              <li>
+                <a href="SSOGUID.asmx?op={{ op }}">{{ op }}</a>
+              </li>
+              <p>
+              </p>
+            {% endfor %}
+          </ul>
+      </span>
+
+      <span>
+          <hr>
+          <h3>This web service is using http://tempuri.org/ as its default namespace.</h3>
+          <h3>Recommendation: Change the default namespace before the XML Web service is made public.</h3>
+          <p class="intro">Each XML Web service needs a unique namespace in order for client applications to distinguish it from other services on the Web. http://tempuri.org/ is available for XML Web services that are under development, but published XML Web services should use a more permanent namespace.</p>
+          <p class="intro">Your XML Web service should be identified by a namespace that you control. For example, you can use your company's Internet domain name as part of the namespace.</p>
+      </span>
+
+    </div>
+
+  </body>
+</html>

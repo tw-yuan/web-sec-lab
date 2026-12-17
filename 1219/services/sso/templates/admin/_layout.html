@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block main %}
+<nav class="admin-tabs" aria-label="管理後台">
+  <a href="{{ url_for('admin.overview') }}" {% if tab == 'overview' %}aria-current="page"{% endif %}>總覽</a>
+  <a href="{{ url_for('admin.guid_log') }}" {% if tab == 'guid' %}aria-current="page"{% endif %}>GUID 簽發紀錄</a>
+  <a href="{{ url_for('admin.ws_log') }}" {% if tab == 'ws' %}aria-current="page"{% endif %}>Web Service 呼叫</a>
+  <a href="{{ url_for('admin.login_log') }}" {% if tab == 'login' %}aria-current="page"{% endif %}>登入紀錄</a>
+  <a href="{{ url_for('admin.accounts') }}" {% if tab == 'accounts' %}aria-current="page"{% endif %}>帳號管理</a>
+</nav>
+{% block admin %}{% endblock %}
+{% endblock %}

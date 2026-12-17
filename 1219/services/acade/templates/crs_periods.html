@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}選課及成績登錄期間{% endblock %}
+{% block body %}
+<table class="grid" id="gvPeriods">
+  <tr><th>學期</th><th>選課開始</th><th>選課結束</th><th>成績登錄開始</th><th>成績登錄結束</th><th></th></tr>
+  {% for s in sems %}{% set fid = 'p' ~ s.sem_code %}
+  <tr>
+    <td class="nowrap">{{ s.name }}{% if s.is_current %}（本學期）{% endif %}</td>
+    {% for k in ['enroll_start', 'enroll_end', 'grade_start', 'grade_end'] %}
+    <td><input type="datetime-local" form="{{ fid }}" name="{{ k }}" value="{{ s[k]|dt('%Y-%m-%dT%H:%M') }}" aria-label="{{ s.name }} {{ k }}" /></td>
+    {% endfor %}
+    <td><form method="post" action="Periods.aspx" id="{{ fid }}">{{ csrf_field() }}<input type="hidden" name="sem_code" value="{{ s.sem_code }}" /><input type="submit" value="更新" /></form></td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

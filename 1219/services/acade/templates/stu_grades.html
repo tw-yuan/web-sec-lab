@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}歷年成績{% endblock %}
+{% block body %}
+<table class="grid form" id="dvSummary">
+  <tr><th>學號／姓名</th><td>{{ s.student_no }} {{ s.name }}</td></tr>
+  <tr><th>系級</th><td>{{ s.dept_name }} {{ s.class_name }}</td></tr>
+  <tr><th>累計實得學分</th><td>{{ total_earned }}</td></tr>
+  <tr><th>歷年平均</th><td>{{ overall if overall is not none else '—' }}</td></tr>
+</table>
+{% for t in terms %}
+<table class="grid full">
+  <caption>{{ t.name }}</caption>
+  <tr><th>課號</th><th>課程名稱</th><th>必選修</th><th>學分</th><th>成績</th></tr>
+  {% for r in t.rows %}
+  <tr>
+    <td class="nowrap">{{ r.course_code }}</td><td>{{ r.name }}</td><td class="center">{{ r.req_type }}</td>
+    <td class="center">{{ r.credits }}</td>
+    <td class="num">{% if r.final %}<span class="{{ '' if r.passed else 'fail' }}">{{ '%g'|format(r.score) }}</span>{% else %}<span class="muted">未送出</span>{% endif %}</td>
+  </tr>
+  {% endfor %}
+  <tr class="sum"><td colspan="3">修習 {{ t.credits }} 學分／實得 {{ t.earned }} 學分</td><td colspan="2" class="num">學期平均 {{ t.avg if t.avg is not none else '—' }}</td></tr>
+</table>
+{% endfor %}
+<p class="muted">及格分數 {{ '%g'|format(pass_score) }} 分；學期平均依學分加權計算。</p>
+{% endblock %}

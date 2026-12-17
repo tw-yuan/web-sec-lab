@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}我的系統{% endblock %}
+{% block main %}
+<div class="layout-home">
+  <section aria-labelledby="h-apps">
+    <h1 class="page-title" id="h-apps">我的系統</h1>
+    <ul class="tiles">
+      {% for a in apps %}
+      <li>
+        {% if a.enabled and a.launch_url %}
+        <a class="tile" href="{{ a.launch_url }}" target="_blank" rel="noopener">
+          {{ icon(a.icon) }}<strong>{{ a.name }}</strong><span>{{ a.description }}</span>
+        </a>
+        {% else %}
+        <div class="tile is-off" aria-disabled="true">
+          {{ icon(a.icon) }}<strong>{{ a.name }}</strong><span>{{ a.description }}</span><span class="tag">維護中</span>
+        </div>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  <aside class="stack">
+    <section class="card profile" aria-labelledby="h-me">
+      <h2 id="h-me">{{ g.user.display_name }}</h2>
+      <dl>
+        <dt>帳號</dt><dd class="mono">{{ g.user.user_id }}</dd>
+        <dt>身分</dt><dd>{{ type_label }}</dd>
+        <dt>單位</dt><dd>{{ unit_name }}</dd>
+        {% if g.user.title %}<dt>職稱</dt><dd>{{ g.user.title }}</dd>{% endif %}
+        <dt>上次登入</dt><dd>{% if prev %}{{ prev.ts|dt('%Y/%m/%d %H:%M') }}<br><span class="muted small mono">{{ prev.client_ip }}</span>{% else %}—{% endif %}</dd>
+      </dl>
+    </section>
+    <section class="card" aria-labelledby="h-news">
+      <h2 id="h-news">校園公告</h2>
+      <ul class="news">
+        {% for n in news %}
+        <li><a href="{{ www }}/news/{{ n.news_id }}" target="_blank" rel="noopener">{{ n.title }}<time datetime="{{ n.published_at.isoformat() }}">{{ n.published_at|roc }}　{{ n.unit_name or n.category }}</time></a></li>
+        {% endfor %}
+      </ul>
+    </section>
+  </aside>
+</div>
+{% endblock %}

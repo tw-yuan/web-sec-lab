@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}學籍資料{% endblock %}
+{% block body %}
+<table class="grid form" id="dvStudent">
+  <tr><th>學號</th><td>{{ s.student_no }}</td></tr>
+  <tr><th>姓名</th><td>{{ s.name }}</td></tr>
+  <tr><th>英文姓名</th><td>{{ s.name_en }}</td></tr>
+  <tr><th>性別</th><td>{{ s.gender }}</td></tr>
+  <tr><th>學院</th><td>{{ s.college }}</td></tr>
+  <tr><th>系所</th><td>{{ s.dept_name }}</td></tr>
+  <tr><th>班級</th><td>{{ s.class_name }}</td></tr>
+  <tr><th>入學年度</th><td>{{ s.enroll_year }} 學年度</td></tr>
+  <tr><th>學籍狀態</th><td>{{ s.status }}</td></tr>
+  <tr><th>出生日期</th><td>{{ s.birthday|roc }}</td></tr>
+  <tr><th>身分證字號</th><td>{{ s.id_masked }}</td></tr>
+  <tr><th>手機</th><td>{{ s.phone }}</td></tr>
+  <tr><th>Email</th><td>{{ s.email }}</td></tr>
+  <tr><th>通訊地址</th><td>{{ s.address }}</td></tr>
+  <tr><th>監護人</th><td>{{ s.guardian_name }}（{{ s.guardian_phone }}）</td></tr>
+</table>
+{% endblock %}

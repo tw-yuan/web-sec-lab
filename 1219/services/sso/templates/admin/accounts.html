@@ -1,0 +1,38 @@
+{% extends "admin/_layout.html" %}
+{% from "_macros.html" import pager %}
+{% import "admin/_filters.html" as fl %}
+{% block title %}帳號管理{% endblock %}
+{% block admin %}
+<h1 class="page-title">帳號管理</h1>
+<form class="filters" method="get">
+  {{ fl.text(f, 'q', '帳號或姓名') }}
+  {{ fl.select(f, 'type', '身分', [('', '全部')] + types.items()|list) }}
+  {{ fl.select(f, 'status', '狀態', [('', '全部'), ('active', '啟用'), ('disabled', '停用'), ('locked', '鎖定中')]) }}
+  <div class="field"><label for="f-unit">單位</label><select id="f-unit" name="unit"><option value="">全部</option>
+    {% for u in units %}<option value="{{ u.unit_code }}" {% if f.get('unit') == u.unit_code %}selected{% endif %}>{{ u.name }}</option>{% endfor %}
+  </select></div>
+  <button class="btn" type="submit">查詢</button>
+</form>
+<div class="result-bar"><span>共 {{ total }} 筆</span>{{ pager('admin.accounts', page, pages, page_args) }}</div>
+<div class="table-wrap">
+<table class="data">
+  <thead><tr><th scope="col">帳號</th><th scope="col">姓名</th><th scope="col">身分</th><th scope="col">單位</th><th scope="col">職稱</th><th scope="col">狀態</th><th scope="col">最後登入</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr>
+    <td class="mono"><a href="{{ url_for('admin.account', id=r.user_id) }}">{{ r.user_id }}</a></td>
+    <td class="nowrap">{{ r.display_name }}</td>
+    <td>{{ types.get(r.account_type, r.account_type) }}</td>
+    <td>{{ r.unit_name or '' }}</td>
+    <td>{{ r.title or '' }}</td>
+    <td>{% if r.status != 'active' %}<span class="badge badge-fail">停用</span>{% elif r.locked %}<span class="badge badge-fail">鎖定中</span>{% else %}<span class="badge badge-ok">啟用</span>{% endif %}</td>
+    <td class="nowrap">{{ r.last_login_at|dt }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="7" class="muted">沒有符合條件的帳號</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<div class="result-bar"><span></span>{{ pager('admin.accounts', page, pages, page_args) }}</div>
+{% endblock %}

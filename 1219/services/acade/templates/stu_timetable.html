@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}課表查詢{% endblock %}
+{% block body %}
+<form method="get" action="Timetable.aspx" class="panel">
+  <label for="sem">學期</label>
+  <select name="sem" id="sem" onchange="this.form.submit()">
+    {% for m in sems %}<option value="{{ m.sem_code }}" {{ 'selected' if m.sem_code == sem_code }}>{{ m.name }}</option>{% endfor %}
+  </select>
+  <noscript><input type="submit" value="查詢" /></noscript>
+  <span>{{ s.student_no }} {{ s.name }}｜共 {{ courses|length }} 科 {{ total }} 學分</span>
+</form>
+<table class="grid timetable" id="gvTimetable">
+  <tr><th class="period">節次</th>{% for d in DAYS[:5] %}<th>星期{{ d }}</th>{% endfor %}</tr>
+  {% for p, start, end in periods %}
+  <tr>
+    <th class="period">第 {{ p }} 節<br />{{ start }}</th>
+    {% for d in range(5) %}{% set items = grid.get((d, p), []) %}
+    <td class="{{ 'has' if items }}">{% for c in items %}{{ c.name }}<br /><span class="muted">{{ c.room or '' }}</span>{% endfor %}</td>
+    {% endfor %}
+  </tr>
+  {% endfor %}
+</table>
+<table class="grid full" id="gvCourses">
+  <tr><th>課號</th><th>課程名稱</th><th>學分</th><th>必選修</th><th>授課教師</th><th>時間</th><th>教室</th></tr>
+  {% for c in courses %}
+  <tr><td>{{ c.course_code }}</td><td><a href="../PUB/Course.aspx?id={{ c.course_id }}">{{ c.name }}</a></td><td class="center">{{ c.credits }}</td><td class="center">{{ c.req_type }}</td><td>{{ c.teacher_name or '' }}</td><td>{{ c.schedule }}</td><td>{{ c.room or '' }}</td></tr>
+  {% else %}<tr><td colspan="7">本學期無修課資料</td></tr>{% endfor %}
+</table>
+{% endblock %}

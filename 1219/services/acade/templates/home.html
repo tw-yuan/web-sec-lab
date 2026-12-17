@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}首頁{% endblock %}
+{% block body %}
+<table class="grid form" id="gvSummary">
+  <tr><th>使用者</th><td>{{ g.user.name }}（{{ g.user.uid }}）</td></tr>
+  <tr><th>身分</th><td>{{ g.user.role_label }}</td></tr>
+  <tr><th>學期</th><td>{{ sem.name }}</td></tr>
+  {% for k, v in summary %}<tr><th>{{ k }}</th><td>{{ v }}</td></tr>{% endfor %}
+</table>
+<table class="grid full" id="gvAnnouncements">
+  <caption>公告事項</caption>
+  <tr><th>日期</th><th>標題</th></tr>
+  {% for a in anns %}
+  <tr><td class="nowrap">{{ a.posted_at|roc }}</td><td>{% if a.pinned %}<span class="pinned">[置頂]</span> {% endif %}<a href="PUB/Announcements.aspx?id={{ a.ann_id }}">{{ a.title }}</a></td></tr>
+  {% else %}<tr><td colspan="2">目前沒有公告</td></tr>{% endfor %}
+</table>
+{% endblock %}

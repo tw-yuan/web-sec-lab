@@ -1,0 +1,161 @@
+name: nclu-lab
+
+x-app-env: &app-env
+  TZ: Asia/Taipei
+  LAB_MODE: ${LAB_MODE:-vulnerable}
+  LAB_FLAGS: ${LAB_FLAGS:-true}
+  GUID_TTL_SECONDS: ${GUID_TTL_SECONDS:-120}
+  WWW_PUBLIC_URL: https://www.nclu.edu.test:${LAB_HTTPS_PORT:-443}
+  SSO_PUBLIC_URL: https://sso.nclu.edu.test:${LAB_HTTPS_PORT:-443}
+  ACADE_PUBLIC_URL: https://acade.nclu.edu.test:${LAB_HTTPS_PORT:-443}
+  LAB_SECRETS_DIR: /run/lab-secrets
+
+services:
+  db:
+    image: postgres:19
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Taipei
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nclu-lab-postgres}
+    volumes:
+      - db_data:/var/lib/postgresql
+    networks: [campus]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  seed:
+    build:
+      context: .
+      dockerfile: seed/Dockerfile
+    environment:
+      TZ: Asia/Taipei
+      PGHOST: db
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD:-nclu-lab-postgres}
+      LAB_SECRETS_DIR: /run/lab-secrets
+      LAB_FLAGS: ${LAB_FLAGS:-true}
+      LAB_STUDENT_PASSWORD: ${LAB_STUDENT_PASSWORD:-}
+      LAB_STUDENT2_PASSWORD: ${LAB_STUDENT2_PASSWORD:-}
+      LAB_SECOPS_PASSWORD: ${LAB_SECOPS_PASSWORD:-}
+      FLAG_STAFF_ANN: ${FLAG_STAFF_ANN:-}
+      FLAG_REG: ${FLAG_REG:-}
+      FLAG_SYS: ${FLAG_SYS:-}
+      CAMPUS_CIDR: 172.30.80.0/24
+    volumes:
+      - lab_secrets:/run/lab-secrets
+    networks: [campus]
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  sso:
+    build:
+      context: .
+      dockerfile: services/sso/Dockerfile
+    restart: unless-stopped
+    environment:
+      <<: *app-env
+      SSO_CAPTCHA: ${SSO_CAPTCHA:-true}
+      DB_SECRET: dsn_sso
+      FLASK_SECRET_NAME: flask_secret_sso
+    volumes:
+      - lab_secrets:/run/lab-secrets:ro
+    networks: [campus]
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+
+  acade:
+    build:
+      context: .
+      dockerfile: services/acade/Dockerfile
+    restart: unless-stopped
+    environment:
+      <<: *app-env
+      SSO_WS_URL: http://sso:8000/SSOWS/SSOGUID.asmx
+      DB_SECRET: dsn_acade
+      FLASK_SECRET_NAME: flask_secret_acade
+    volumes:
+      - lab_secrets:/run/lab-secrets:ro
+    networks: [campus]
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+      sso:
+        condition: service_started
+
+  www:
+    build:
+      context: .
+      dockerfile: services/www/Dockerfile
+    restart: unless-stopped
+    environment:
+      <<: *app-env
+      DB_SECRET: dsn_www
+      FLASK_SECRET_NAME: flask_secret_www
+    volumes:
+      - lab_secrets:/run/lab-secrets:ro
+    networks: [campus]
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+
+  proxy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      LAB_HTTPS_PORT: ${LAB_HTTPS_PORT:-443}
+      LAB_HTTP_PORT: ${LAB_HTTP_PORT:-80}
+    ports:
+      - "${LAB_BIND:-127.0.0.1}:${LAB_HTTPS_PORT:-443}:${LAB_HTTPS_PORT:-443}"
+      - "${LAB_BIND:-127.0.0.1}:${LAB_HTTP_PORT:-80}:${LAB_HTTP_PORT:-80}"
+    volumes:
+      - ./proxy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      campus: {}
+      edge:
+        aliases:
+          - www.nclu.edu.test
+          - sso.nclu.edu.test
+          - acade.nclu.edu.test
+          - ca.nclu.edu.test
+    depends_on: [sso, acade, www]
+
+  toolbox:
+    build:
+      context: toolbox
+    profiles: [tools]
+    hostname: kali-lab
+    environment:
+      TZ: Asia/Taipei
+      LAB_HTTP_PORT: ${LAB_HTTP_PORT:-80}
+    volumes:
+      - ./workspace:/workspace
+    working_dir: /workspace
+    networks: [edge]
+    depends_on: [proxy]
+    stdin_open: true
+    tty: true
+
+networks:
+  campus:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.30.80.0/24
+  edge:
+    ipam:
+      config:
+        - subnet: 172.30.81.0/24
+
+volumes:
+  db_data:
+  lab_secrets:
+  caddy_data:
+  caddy_config:

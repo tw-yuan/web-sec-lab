@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}成績更正{% endblock %}
+{% block body %}
+<form method="post" action="GradeEdit.aspx?eid={{ e.enroll_id }}">
+{{ webforms_fields('GradeEdit.aspx') }}
+<table class="grid form" id="dvGrade">
+  <tr><th>學生</th><td>{{ e.student_no }} {{ e.student_name }}（{{ e.class_name }}）</td></tr>
+  <tr><th>課程</th><td>{{ e.sem_code }} {{ e.course_code }} {{ e.course_name }}（{{ e.credits }} 學分）</td></tr>
+  <tr><th>原成績</th><td>{{ '%g'|format(e.score) if e.score is not none else '' }}</td></tr>
+  <tr><th><label for="new_score">更正後成績</label></th><td><input type="text" name="new_score" id="new_score" inputmode="decimal" size="6" value="{{ request.form.get('new_score', '') }}" /></td></tr>
+  <tr><th><label for="reason">更正理由</label></th><td><select name="reason" id="reason"><option value="">請選擇</option>{% for r in reasons %}<option {{ 'selected' if request.form.get('reason') == r }}>{{ r }}</option>{% endfor %}</select></td></tr>
+  <tr><th><label for="note">說明</label></th><td><input type="text" name="note" id="note" size="40" maxlength="200" value="{{ request.form.get('note', '') }}" /></td></tr>
+</table>
+<input type="submit" value="確定更正" />
+<a href="GradeMaintain.aspx?sno={{ e.student_no }}">取消</a>
+</form>
+{% endblock %}

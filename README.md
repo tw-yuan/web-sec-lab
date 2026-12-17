@@ -15,6 +15,7 @@
 | 場次 | 題數 | 涵蓋主題 | 說明 |
 |------|------|----------|------|
 | [AIS3 台東一日資安體驗營](AIS3-台東一日資安體驗營/) | 9 題 | HTTP method、robots.txt、IDOR、Cookie 竄改、Open Redirect、Directory Listing、Command Injection、XSS、SSTI、SQLi、Path Traversal、File Upload RCE | [題目說明](AIS3-台東一日資安體驗營/README.md) |
+| [1219 校務單一入口 SSO 認證繞過](1219/) | 3 面旗標 | SOAP Web Service 授權缺失、SSO GUID 交接盲信、帳號枚舉、藍隊日誌調查、修補前後對照 | [Lab 說明](1219/README.md) |
 
 ---
 

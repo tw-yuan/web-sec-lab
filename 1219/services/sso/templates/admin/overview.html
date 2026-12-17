@@ -1,0 +1,37 @@
+{% extends "admin/_layout.html" %}
+{% from "_macros.html" import issuer_badge, zone_tag %}
+{% block title %}管理後台{% endblock %}
+{% block admin %}
+<h1 class="page-title">近 24 小時</h1>
+<div class="stats">
+  <a class="stat" href="{{ url_for('admin.guid_log', issuer='PORTAL') }}"><b>{{ stats.guid_portal }}</b><span>入口網站簽發 GUID</span></a>
+  <a class="stat {% if stats.guid_ws %}is-alert{% endif %}" href="{{ url_for('admin.guid_log', issuer='WS') }}"><b>{{ stats.guid_ws }}</b><span>Web Service 簽發 GUID</span></a>
+  <a class="stat" href="{{ url_for('admin.ws_log') }}"><b>{{ stats.ws_calls }}</b><span>Web Service 呼叫</span></a>
+  <a class="stat {% if stats.ws_anon %}is-alert{% endif %}" href="{{ url_for('admin.ws_log', client='(none)') }}"><b>{{ stats.ws_anon }}</b><span>未帶 AuthHeader 的呼叫</span></a>
+  <a class="stat" href="{{ url_for('admin.ws_log', fault='yes') }}"><b>{{ stats.ws_fault }}</b><span>SOAP Fault</span></a>
+  <a class="stat" href="{{ url_for('admin.login_log', result='fail') }}"><b>{{ stats.login_fail }}</b><span>登入失敗</span></a>
+  <a class="stat" href="{{ url_for('admin.accounts', status='locked') }}"><b>{{ stats.locked }}</b><span>鎖定中帳號</span></a>
+</div>
+<h2>最近由 Web Service 簽發的 GUID</h2>
+<div class="table-wrap">
+<table class="data">
+  <thead><tr><th scope="col">簽發時間</th><th scope="col">來源</th><th scope="col">帳號</th><th scope="col">姓名</th><th scope="col">呼叫端 IP</th><th scope="col">網路</th><th scope="col">使用時間</th><th scope="col">User-Agent</th></tr></thead>
+  <tbody>
+  {% for r in recent %}
+  <tr class="is-ws">
+    <td class="nowrap">{{ r.created_at|dt }}</td>
+    <td>{{ issuer_badge(r.issuer) }}</td>
+    <td class="mono"><a href="{{ url_for('admin.account', id=r.user_id) }}">{{ r.user_id }}</a></td>
+    <td>{% if r.display_name %}{{ r.display_name }}{% else %}<span class="none">（查無帳號）</span>{% endif %}</td>
+    <td class="mono nowrap">{{ r.client_ip or '' }}</td>
+    <td>{{ zone_tag(r.client_ip, zone) }}</td>
+    <td class="nowrap">{{ r.consumed_at|dt }}</td>
+    <td class="muted"><span class="ua" title="{{ r.user_agent or '' }}">{{ r.user_agent or '' }}</span></td>
+  </tr>
+  {% else %}
+  <tr><td colspan="8" class="muted">沒有紀錄</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

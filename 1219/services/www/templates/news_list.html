@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}最新消息－{% endblock %}
+{% block main %}
+<h1>最新消息</h1>
+<nav class="filters" aria-label="消息分類">
+  <a href="{{ url_for('news_list') }}"{% if not cat %} aria-current="true"{% endif %}>全部</a>
+  {% for c in categories %}
+  <a href="{{ url_for('news_list', cat=c) }}"{% if c == cat %} aria-current="true"{% endif %}>{{ c }}</a>
+  {% endfor %}
+</nav>
+{% include "_news_rows.html" %}
+{% if pages > 1 %}
+<nav class="pager" aria-label="分頁">
+  {% if page > 1 %}<a href="{{ url_for('news_list', cat=cat or None, page=page - 1) }}">上一頁</a>{% endif %}
+  <span>第 {{ page }} / {{ pages }} 頁</span>
+  {% if page < pages %}<a href="{{ url_for('news_list', cat=cat or None, page=page + 1) }}">下一頁</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

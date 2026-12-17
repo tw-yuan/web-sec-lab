@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="intro">
+  <h1>國立青嵐大學</h1>
+  <p class="intro-lead">嵐山為屏、溪口為田。工學、生物資源、人文及管理三個學院，培育在地紮根、放眼世界的人才。</p>
+  <ul class="quick">
+    <li><a href="{{ sso_url }}"><strong>校務單一入口</strong><span>選課、成績、請假與各項校務系統</span></a></li>
+    <li><a href="{{ acade_url }}"><strong>教務系統</strong><span>課表、成績查詢與加退選</span></a></li>
+    <li><a href="{{ url_for('units') }}#admin"><strong>行政單位</strong><span>業務職掌與聯絡窗口</span></a></li>
+    <li><a href="{{ url_for('units') }}#academic"><strong>學術單位</strong><span>學院、系所與師資</span></a></li>
+  </ul>
+</section>
+<section class="block" aria-labelledby="news-h">
+  <div class="block-head">
+    <h2 id="news-h">最新消息</h2>
+    <a href="{{ url_for('news_list') }}">全部消息</a>
+  </div>
+  {% include "_news_rows.html" %}
+</section>
+{% endblock %}
