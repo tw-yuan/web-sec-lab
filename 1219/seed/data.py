@@ -148,7 +148,7 @@ SSO_INTEGRATION_DOC = """\
 
 ## 一、登入流程
 
-1. 使用者於 `https://sso.nclu.edu.test/Portal/Login.aspx` 以全校統一帳號登入。
+1. 使用者於 `https://sso.{domain}/Portal/Login.aspx` 以全校統一帳號登入。
 2. 使用者點選子系統圖示後，入口網站呼叫 `GetGUIDValue` 為該使用者產生一組 GUID，並將瀏覽器導向子系統登入頁：
    `https://<子系統>/Login.aspx?GUID=<GUID>`
 3. 子系統以 `GetUserIdByGUID` 反查 GUID 對應之帳號。
@@ -160,8 +160,8 @@ GUID 有效時間為 2 分鐘，逾時請使用者重新由入口網站進入。
 
 | 項目 | 內容 |
 |---|---|
-| 服務位址 | `https://sso.nclu.edu.test/SSOWS/SSOGUID.asmx` |
-| WSDL | `https://sso.nclu.edu.test/SSOWS/SSOGUID.asmx?WSDL` |
+| 服務位址 | `https://sso.{domain}/SSOWS/SSOGUID.asmx` |
+| WSDL | `https://sso.{domain}/SSOWS/SSOGUID.asmx?WSDL` |
 | 協定 | SOAP 1.1 / SOAP 1.2 |
 | 命名空間 | `http://tempuri.org/` |
 
@@ -202,8 +202,8 @@ ACCOUNT_DOC = """\
 
 本校教職員工生使用「全校統一帳號」登入各項資訊服務（校務單一入口、電子郵件、無線網路、教務系統）。
 
-- 學生帳號為學號，Email 為 `學號@nclu.edu.test`。
-- 教職員帳號於報到時由人事室通知計網中心開通，Email 為 `帳號@nclu.edu.test`。
+- 學生帳號為學號，Email 為 `學號@{domain}`。
+- 教職員帳號於報到時由人事室通知計網中心開通，Email 為 `帳號@{domain}`。
 
 ## 密碼
 

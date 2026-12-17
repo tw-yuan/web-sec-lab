@@ -10,9 +10,10 @@ LAB_FLAGS = os.environ.get("LAB_FLAGS", "true").strip().lower() == "true"
 GUID_TTL_SECONDS = int(os.environ.get("GUID_TTL_SECONDS", "120"))
 PATCHED_GUID_TTL_SECONDS = 30
 
-WWW_PUBLIC_URL = os.environ.get("WWW_PUBLIC_URL", "https://www.nclu.edu.test").rstrip("/")
-SSO_PUBLIC_URL = os.environ.get("SSO_PUBLIC_URL", "https://sso.nclu.edu.test").rstrip("/")
-ACADE_PUBLIC_URL = os.environ.get("ACADE_PUBLIC_URL", "https://acade.nclu.edu.test").rstrip("/")
+LAB_DOMAIN = os.environ.get("LAB_DOMAIN", "nclu.yuan-tw.net").strip().lower()
+WWW_PUBLIC_URL = os.environ.get("WWW_PUBLIC_URL", f"https://www.{LAB_DOMAIN}").rstrip("/")
+SSO_PUBLIC_URL = os.environ.get("SSO_PUBLIC_URL", f"https://sso.{LAB_DOMAIN}").rstrip("/")
+ACADE_PUBLIC_URL = os.environ.get("ACADE_PUBLIC_URL", f"https://acade.{LAB_DOMAIN}").rstrip("/")
 
 
 def is_patched() -> bool:

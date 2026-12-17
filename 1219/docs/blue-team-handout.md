@@ -10,7 +10,7 @@
 
 | 系統 | 帳號 | 密碼 |
 |---|---|---|
-| 校務單一入口與 SSO 管理後台 `https://sso.nclu.edu.test/Admin/Default.aspx` | `hsiehml` | 由講師提供 |
+| 校務單一入口與 SSO 管理後台 `https://sso.nclu.yuan-tw.net/Admin/Default.aspx` | `hsiehml` | 由講師提供 |
 
 教務系統的登入紀錄與反向代理存取紀錄由講師另外提供。
 

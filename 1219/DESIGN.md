@@ -4,12 +4,12 @@
 
 ## 0. 情境
 
-虛構學校：**國立青嵐大學**（National Chinglan University, NCLU），網域 `nclu.edu.test`（RFC 2606 保留 TLD，不會撞到真實網域）。
+虛構學校：**國立青嵐大學**（National Chinglan University, NCLU），網域由 `LAB_DOMAIN` 設定，預設 `nclu.yuan-tw.net`。程式與 seed 都從 `LAB_DOMAIN` 組出主機名與 Email，不寫死網域；換網域後重新 `docker compose up -d` 即可（seed 會同步 Email 與文件）。
 重建的漏洞鏈（教學主軸，必須忠實重現）：
 
-1. `sso.nclu.edu.test/SSOWS/SSOGUID.asmx` 的 `GetGUIDValue(strUserId)` **不檢查呼叫端身分**，任何人可替任意帳號寫入一筆 GUID 對應。
+1. `sso.nclu.yuan-tw.net/SSOWS/SSOGUID.asmx` 的 `GetGUIDValue(strUserId)` **不檢查呼叫端身分**，任何人可替任意帳號寫入一筆 GUID 對應。
    同一服務的其他 operation（`GetUserIdByGUID`、`AuthenticateUser`、`GetUserProfile`）有檢查 SOAP `AuthHeader`（ClientId/ClientSecret），**只有 `GetGUIDValue` 漏掉**——WSDL 看得出來：它的 binding 沒有宣告 `AuthHeader`。
-2. `acade.nclu.edu.test/NCLU/Login.aspx?GUID=<uuid>` 只要能從 SSO 反查到帳號，就直接簽發 `.ASPXAUTH`，不檢查 GUID 的簽發來源（issuer）、對象（audience）、是否已使用。
+2. `acade.nclu.yuan-tw.net/NCLU/Login.aspx?GUID=<uuid>` 只要能從 SSO 反查到帳號，就直接簽發 `.ASPXAUTH`，不檢查 GUID 的簽發來源（issuer）、對象（audience）、是否已使用。
 3. 帳號命名可預測（教職員 = 姓氏威妥瑪拼音 + 名字首字母，例如 `chenyh`），學校官網「行政單位 → 人員」公開 Email，Email 前綴就是全校統一帳號。
 
 攻擊者零憑證：查官網人員名錄 → 選有權限的教職員（註冊組成績管理、計網中心教務系統管理）→ 匿名呼叫 `GetGUIDValue` → 帶 GUID 打 `Login.aspx` → 取得對方的教務系統 session。
@@ -31,9 +31,9 @@
 
 | 主機名 | 容器 | 內部埠 | 說明 |
 |---|---|---|---|
-| `www.nclu.edu.test` | `www` | 8000 | 學校官網 |
-| `sso.nclu.edu.test` | `sso` | 8000 | 校務單一入口 + SSOGUID.asmx + SSO 管理後台 |
-| `acade.nclu.edu.test` | `acade` | 8000 | 教務系統 |
+| `www.nclu.yuan-tw.net` | `www` | 8000 | 學校官網 |
+| `sso.nclu.yuan-tw.net` | `sso` | 8000 | 校務單一入口 + SSOGUID.asmx + SSO 管理後台 |
+| `acade.nclu.yuan-tw.net` | `acade` | 8000 | 教務系統 |
 | — | `db` | 5432 | PostgreSQL 19，資料庫 `idm`、`acade` |
 | — | `proxy` | `${LAB_HTTPS_PORT}` / `${LAB_HTTP_PORT}` | Caddy，`tls internal`，三個主機名的反向代理 |
 | — | `toolbox` | — | 攻擊端工作站（profile `tools`） |
@@ -46,7 +46,7 @@ Caddy 一律設定 `X-Forwarded-For`。三個 Flask app 都用 `werkzeug.middlew
 - 經 proxy 進來 → `request.remote_addr` = 真實外部來源（edge 網段或 docker gateway）。
 - 容器之間直連 → `request.remote_addr` = campus 網段 IP（172.30.80.x）。
 
-公開 URL 由環境變數提供（含埠號，避免非 443 時壞掉）：`WWW_PUBLIC_URL`、`SSO_PUBLIC_URL`、`ACADE_PUBLIC_URL`，例如 `https://sso.nclu.edu.test:443`。
+公開 URL 由環境變數提供（含埠號，避免非 443 時壞掉）：`WWW_PUBLIC_URL`、`SSO_PUBLIC_URL`、`ACADE_PUBLIC_URL`，例如 `https://sso.nclu.yuan-tw.net:443`。
 
 ## 3. 共用函式庫 `common/labcommon`
 

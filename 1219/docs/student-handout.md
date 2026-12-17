@@ -10,9 +10,9 @@
 
 | 主機 | 說明 |
 |---|---|
-| `www.nclu.edu.test` | 學校官網 |
-| `sso.nclu.edu.test` | 校務單一入口 |
-| `acade.nclu.edu.test` | 教務系統 |
+| `www.nclu.yuan-tw.net` | 學校官網 |
+| `sso.nclu.yuan-tw.net` | 校務單一入口 |
+| `acade.nclu.yuan-tw.net` | 教務系統 |
 
 範圍以外的任何主機、Docker 主機本身、資料庫都不在授權內。
 
@@ -39,13 +39,15 @@
 
 ## 環境設定
 
-把三個主機名指到講師給你的 IP（自己的電腦跑 Lab 時就是 `127.0.0.1`）：
+講師使用正式網域與正式憑證時，直接開啟 `https://www.nclu.yuan-tw.net/` 即可。
 
-```
-<Lab IP>  www.nclu.edu.test sso.nclu.edu.test acade.nclu.edu.test ca.nclu.edu.test
-```
+講師說明 Lab 在本機或內網、使用內部憑證時，要做兩件事：
 
-Lab 使用自己的憑證機構（CA）簽發 HTTPS 憑證。下載 `http://ca.nclu.edu.test/root.crt`，匯入瀏覽器或 Burp Suite 的受信任根憑證；用 curl 測試時可以加 `--cacert root.crt`。
+1. 把四個主機名指到講師給你的 IP（自己的電腦跑 Lab 時就是 `127.0.0.1`）：
+   ```
+   <Lab IP>  www.nclu.yuan-tw.net sso.nclu.yuan-tw.net acade.nclu.yuan-tw.net ca.nclu.yuan-tw.net
+   ```
+2. 下載 `http://ca.nclu.yuan-tw.net/root.crt`，匯入瀏覽器或 Burp Suite 的受信任根憑證；用 curl 測試時可以加 `--cacert root.crt`。
 
 講師也可能提供一個工作站容器，裡面已經裝好 curl、jq、ffuf、Python requests 與 zeep，並且信任 Lab CA：
 

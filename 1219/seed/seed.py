@@ -27,6 +27,7 @@ NOW = datetime.now(TZ)
 HERE = Path(__file__).parent
 SECRETS_DIR = Path(os.environ.get("LAB_SECRETS_DIR", "/run/lab-secrets"))
 CAMPUS_CIDR = os.environ.get("CAMPUS_CIDR", "172.30.80.0/24")
+DOMAIN = os.environ.get("LAB_DOMAIN", "nclu.yuan-tw.net").strip().lower()
 LAB_FLAGS = os.environ.get("LAB_FLAGS", "true").lower() == "true"
 HASH_METHOD = "scrypt:16384:8:1"
 
@@ -109,6 +110,10 @@ def ensure_secrets() -> dict[str, str]:
             f"postgresql://{role}:{out['db_pass_' + app]}@{host}:5432/{dbname}"
         )
     return out
+
+
+def doc_text(template: str) -> str:
+    return template.replace("{domain}", DOMAIN)
 
 
 # ---------------------------------------------------------------- romanization
@@ -210,7 +215,7 @@ class World:
         for acct_type, unit, uid, name, name_en, title, ext, duties, _roles in data.STAFF:
             self.accounts.append(dict(
                 user_id=uid, display_name=name, name_en=name_en, account_type=acct_type, unit_code=unit,
-                title=title, email=f"{uid}@nclu.edu.test", ext=ext, duties=duties, public_listed=True,
+                title=title, email=f"{uid}@{DOMAIN}", ext=ext, duties=duties, public_listed=True,
                 is_sso_admin=uid in ("hsiehml", "chenyh"),
             ))
 
@@ -233,13 +238,13 @@ class World:
             research = "、".join(self.rng.sample(areas, k=min(2, len(areas))))
             self.accounts.append(dict(
                 user_id=uid, display_name=surname + given, name_en=name_en, account_type="faculty",
-                unit_code=unit_code, title=title, email=f"{uid}@nclu.edu.test", ext=ext,
+                unit_code=unit_code, title=title, email=f"{uid}@{DOMAIN}", ext=ext,
                 duties=f"研究領域：{research}", public_listed=True, is_sso_admin=False,
             ))
             self.teachers.append(dict(
                 user_id=uid, name=surname + given, dept_code=dept_code, title=title.replace("兼系主任", ""),
                 office=f"{dname[:2]}館 {self.rng.randint(2, 6)}{self.rng.randint(1, 20):02d}", ext=ext,
-                email=f"{uid}@nclu.edu.test",
+                email=f"{uid}@{DOMAIN}",
             ))
         if dept_code != "GE":
             surname, given = self.person_name("女")
@@ -247,7 +252,7 @@ class World:
             uid = self.unique_account(base)
             self.accounts.append(dict(
                 user_id=uid, display_name=surname + given, name_en=name_en, account_type="staff",
-                unit_code=unit_code, title="系辦助教", email=f"{uid}@nclu.edu.test", ext=office_ext,
+                unit_code=unit_code, title="系辦助教", email=f"{uid}@{DOMAIN}", ext=office_ext,
                 duties="系務行政、課程與學生事務", public_listed=True, is_sso_admin=False,
             ))
 
@@ -270,14 +275,14 @@ class World:
                     student_no=sno, user_id=uid, name=surname + given, name_en=name_en, gender=gender,
                     dept_code=dept_code, grade_level=level, class_name=f"{dname[:2]}{'一二三四'[level - 1]}",
                     status="在學", enroll_year=enroll_year, birthday=birthday, id_masked=id_masked,
-                    phone=self.phone(), email=f"{uid}@nclu.edu.test",
+                    phone=self.phone(), email=f"{uid}@{DOMAIN}",
                     address=self.fake.address().replace("\n", ""),
                     guardian_name=surname + self.fake.first_name(), guardian_phone=self.phone(),
                     ability=self.rng.gauss(74, 11),
                 ))
                 self.accounts.append(dict(
                     user_id=uid, display_name=surname + given, name_en=name_en, account_type="student",
-                    unit_code=unit_code, title=f"{dname} {level} 年級", email=f"{uid}@nclu.edu.test", ext=None,
+                    unit_code=unit_code, title=f"{dname} {level} 年級", email=f"{uid}@{DOMAIN}", ext=None,
                     duties=None, public_listed=False, is_sso_admin=False,
                 ))
 
@@ -453,7 +458,7 @@ def seed_idm(w: World):
                 ("DOCS", "線上簽核公文", "公文製作與簽核", None, "file", False, 4, "{faculty,staff}"),
                 ("PROP", "財產管理系統", "財產登錄、移轉與盤點", None, "box", False, 5, "{faculty,staff}"),
                 ("PARK", "停車管理系統", "汽機車停車證申請", None, "car", False, 6, "{student,faculty,staff}"),
-                ("MAIL", "校園電子郵件", "webmail.nclu.edu.test", None, "mail", False, 7, "{student,faculty,staff}"),
+                ("MAIL", "校園電子郵件", f"webmail.{DOMAIN}", None, "mail", False, 7, "{student,faculty,staff}"),
             ]
             for a in apps:
                 conn.execute("INSERT INTO portal_apps VALUES (%s,%s,%s,%s,%s,%s,%s,%s)", a)
@@ -463,11 +468,11 @@ def seed_idm(w: World):
                     (unit, cat, title, body, NOW - timedelta(days=i * 4 + 1, hours=i), i < 2))
             conn.execute(
                 "INSERT INTO docs (unit_code, title, slug, body_md, updated_at) VALUES (%s,%s,%s,%s,%s)",
-                ("CC-SYS", "校務單一入口（SSO）子系統介接說明 v2.3", "sso-integration", data.SSO_INTEGRATION_DOC,
+                ("CC-SYS", "校務單一入口（SSO）子系統介接說明 v2.3", "sso-integration", doc_text(data.SSO_INTEGRATION_DOC),
                  datetime(2024, 9, 2, 10, tzinfo=TZ)))
             conn.execute(
                 "INSERT INTO docs (unit_code, title, slug, body_md, updated_at) VALUES (%s,%s,%s,%s,%s)",
-                ("CC", "全校統一帳號說明", "account", data.ACCOUNT_DOC, datetime(2025, 2, 10, 9, tzinfo=TZ)))
+                ("CC", "全校統一帳號說明", "account", doc_text(data.ACCOUNT_DOC), datetime(2025, 2, 10, 9, tzinfo=TZ)))
             for client_id, name, ops in [
                 ("ACADE", "教務系統", "{GetUserIdByGUID,GetUserProfile,AuthenticateUser}"),
                 ("PORTAL", "校務單一入口", "{GetGUIDValue,GetUserIdByGUID,GetUserProfile}"),
@@ -612,11 +617,19 @@ def sync_every_run(sec, flags, passwords):
         for uid, pw in passwords.items():
             conn.execute("UPDATE accounts SET password_hash=%s, failed_logins=0, locked_until=NULL, status='active'"
                          " WHERE user_id=%s", (_hash(pw), uid))
+        # 換網域時不必重灌：Email、文件、系統磚說明都跟著 LAB_DOMAIN
+        conn.execute("UPDATE accounts SET email = user_id || '@' || %s WHERE email IS DISTINCT FROM user_id || '@' || %s",
+                     (DOMAIN, DOMAIN))
+        conn.execute("UPDATE docs SET body_md=%s WHERE slug='sso-integration'", (doc_text(data.SSO_INTEGRATION_DOC),))
+        conn.execute("UPDATE docs SET body_md=%s WHERE slug='account'", (doc_text(data.ACCOUNT_DOC),))
+        conn.execute("UPDATE portal_apps SET description=%s WHERE app_code='MAIL'", (f"webmail.{DOMAIN}",))
         conn.execute("UPDATE ws_clients SET secret_hash=%s WHERE client_id='ACADE'", (_hash(sec["ws_secret_acade"]),))
         conn.execute("UPDATE ws_clients SET secret_hash=%s WHERE client_id='PORTAL'", (_hash(sec["ws_secret_portal"]),))
     staff_body = ("依資安稽核要求，請各單位於月底前確認教務系統特殊權限人員名單。如有異動請以簽呈通知計網中心系統發展組。"
                   + (f"\n\n本次清查追蹤碼：{flags['FLAG_STAFF_ANN']}" if LAB_FLAGS else ""))
     with admin_conn("acade") as conn:
+        conn.execute("UPDATE students SET email = user_id || '@' || %s", (DOMAIN,))
+        conn.execute("UPDATE teachers SET email = user_id || '@' || %s", (DOMAIN,))
         conn.execute("UPDATE announcements SET body=%s WHERE title='教務系統帳號權限年度清查'", (staff_body,))
         corr_note = f"內部稽核追蹤碼：{flags['FLAG_REG']}" if LAB_FLAGS else "依教務會議決議辦理"
         conn.execute(

@@ -3,6 +3,7 @@
 from flask import abort, g, make_response, render_template, request
 
 from labcommon import db
+from labcommon.config import LAB_DOMAIN
 from labcommon.soapclient import SoapFault
 
 from core import app, current_semester, semesters, sso
@@ -160,7 +161,7 @@ def download_file():
         f"Semester: {c['sem_code']}",
         f"Course: {c['course_code']} {c['name_en'] or ''}",
         f"Credits: {c['credits']}",
-        f"Instructor: {c['teacher_id'] or 'TBA'}@nclu.edu.test",
+        f"Instructor: {c['teacher_id'] or 'TBA'}@{LAB_DOMAIN}",
         "",
         "Week 1-6   Fundamentals",
         "Week 7-8   Lab and midterm review",

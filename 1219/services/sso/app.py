@@ -1,4 +1,4 @@
-"""國立青嵐大學 校務單一入口（sso.nclu.edu.test）。"""
+"""國立青嵐大學 校務單一入口（sso.<LAB_DOMAIN>）。"""
 
 from flask import Response, g, render_template, request
 

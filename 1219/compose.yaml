@@ -5,9 +5,10 @@ x-app-env: &app-env
   LAB_MODE: ${LAB_MODE:-vulnerable}
   LAB_FLAGS: ${LAB_FLAGS:-true}
   GUID_TTL_SECONDS: ${GUID_TTL_SECONDS:-120}
-  WWW_PUBLIC_URL: https://www.nclu.edu.test:${LAB_HTTPS_PORT:-443}
-  SSO_PUBLIC_URL: https://sso.nclu.edu.test:${LAB_HTTPS_PORT:-443}
-  ACADE_PUBLIC_URL: https://acade.nclu.edu.test:${LAB_HTTPS_PORT:-443}
+  LAB_DOMAIN: ${LAB_DOMAIN:-nclu.yuan-tw.net}
+  WWW_PUBLIC_URL: https://www.${LAB_DOMAIN:-nclu.yuan-tw.net}:${LAB_HTTPS_PORT:-443}
+  SSO_PUBLIC_URL: https://sso.${LAB_DOMAIN:-nclu.yuan-tw.net}:${LAB_HTTPS_PORT:-443}
+  ACADE_PUBLIC_URL: https://acade.${LAB_DOMAIN:-nclu.yuan-tw.net}:${LAB_HTTPS_PORT:-443}
   LAB_SECRETS_DIR: /run/lab-secrets
 
 services:
@@ -36,6 +37,7 @@ services:
       PGUSER: postgres
       PGPASSWORD: ${POSTGRES_PASSWORD:-nclu-lab-postgres}
       LAB_SECRETS_DIR: /run/lab-secrets
+      LAB_DOMAIN: ${LAB_DOMAIN:-nclu.yuan-tw.net}
       LAB_FLAGS: ${LAB_FLAGS:-true}
       LAB_STUDENT_PASSWORD: ${LAB_STUDENT_PASSWORD:-}
       LAB_STUDENT2_PASSWORD: ${LAB_STUDENT2_PASSWORD:-}
@@ -108,6 +110,8 @@ services:
     image: caddy:2
     restart: unless-stopped
     environment:
+      LAB_DOMAIN: ${LAB_DOMAIN:-nclu.yuan-tw.net}
+      LAB_TLS: ${LAB_TLS:-internal}
       LAB_HTTPS_PORT: ${LAB_HTTPS_PORT:-443}
       LAB_HTTP_PORT: ${LAB_HTTP_PORT:-80}
     ports:
@@ -121,10 +125,10 @@ services:
       campus: {}
       edge:
         aliases:
-          - www.nclu.edu.test
-          - sso.nclu.edu.test
-          - acade.nclu.edu.test
-          - ca.nclu.edu.test
+          - www.${LAB_DOMAIN:-nclu.yuan-tw.net}
+          - sso.${LAB_DOMAIN:-nclu.yuan-tw.net}
+          - acade.${LAB_DOMAIN:-nclu.yuan-tw.net}
+          - ca.${LAB_DOMAIN:-nclu.yuan-tw.net}
     depends_on: [sso, acade, www]
 
   toolbox:
@@ -134,6 +138,8 @@ services:
     hostname: kali-lab
     environment:
       TZ: Asia/Taipei
+      LAB_DOMAIN: ${LAB_DOMAIN:-nclu.yuan-tw.net}
+      LAB_TLS: ${LAB_TLS:-internal}
       LAB_HTTP_PORT: ${LAB_HTTP_PORT:-80}
     volumes:
       - ./workspace:/workspace

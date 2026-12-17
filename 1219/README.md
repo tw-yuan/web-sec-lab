@@ -2,7 +2,7 @@
 
 以 docker compose 部署的資安實務教學環境。Lab 重建一個真實發生過的認證繞過漏洞：校務單一入口的 SOAP 服務 `GetGUIDValue` 可以被匿名呼叫，教務系統又無條件信任 GUID 反查的結果，外部攻擊者只要知道一個教職員帳號名稱，就能不用密碼登入教務系統。
 
-情境學校是虛構的「國立青嵐大學」（`nclu.edu.test`），校名、網域、人員、帳號與 IP 都不對應任何真實學校。
+情境學校是虛構的「國立青嵐大學」，校名、人員、帳號與 IP 都不對應任何真實學校。網域預設為 `nclu.yuan-tw.net`，可用 `LAB_DOMAIN` 改成其他網域。
 
 ## 架構
 
@@ -29,11 +29,11 @@ flowchart LR
 
 | 服務 | 網址 | 內容 |
 |---|---|---|
-| 學校官網 | `https://www.nclu.edu.test/` | 最新消息、行政與學術單位、人員名錄、計網中心文件 |
-| 校務單一入口 | `https://sso.nclu.edu.test/Portal/Login.aspx` | 帳密＋驗證碼登入、帳號鎖定、我的系統、變更密碼、登入紀錄 |
-| SSO Web Service | `https://sso.nclu.edu.test/SSOWS/SSOGUID.asmx` | ASMX 說明頁、WSDL、SOAP 1.1／1.2 |
-| SSO 管理後台 | `https://sso.nclu.edu.test/Admin/Default.aspx` | GUID 簽發紀錄、Web Service 呼叫紀錄、登入紀錄、帳號管理 |
-| 教務系統 | `https://acade.nclu.edu.test/NCLU/Login.aspx` | 學生（學籍、課表、成績、加退選）、教師（成績登錄）、註冊組（成績維護）、課務組（開課）、系統管理（權限、Session、參數） |
+| 學校官網 | `https://www.nclu.yuan-tw.net/` | 最新消息、行政與學術單位、人員名錄、計網中心文件 |
+| 校務單一入口 | `https://sso.nclu.yuan-tw.net/Portal/Login.aspx` | 帳密＋驗證碼登入、帳號鎖定、我的系統、變更密碼、登入紀錄 |
+| SSO Web Service | `https://sso.nclu.yuan-tw.net/SSOWS/SSOGUID.asmx` | ASMX 說明頁、WSDL、SOAP 1.1／1.2 |
+| SSO 管理後台 | `https://sso.nclu.yuan-tw.net/Admin/Default.aspx` | GUID 簽發紀錄、Web Service 呼叫紀錄、登入紀錄、帳號管理 |
+| 教務系統 | `https://acade.nclu.yuan-tw.net/NCLU/Login.aspx` | 學生（學籍、課表、成績、加退選）、教師（成績登錄）、註冊組（成績維護）、課務組（開課）、系統管理（權限、Session、參數） |
 
 模擬資料：777 個帳號（680 名學生，8 個學系與通識教育中心的教師，以及行政人員）、6 個學期、366 門課、約 7,400 筆修課與成績紀錄，以及兩週的正常登入紀錄作為藍隊的比對基準。
 
@@ -42,12 +42,21 @@ flowchart LR
 需求：Docker Engine 24 以上、Docker Compose v2、2 CPU、2 GB 記憶體。
 
 ```bash
+cp .env.example .env           # 視需要修改 LAB_DOMAIN、LAB_TLS、LAB_BIND
 docker compose up -d --build
-sudo scripts/hosts.sh          # 主機名 → 127.0.0.1
 scripts/credentials.sh         # 學員與藍隊帳號的密碼、三面旗標（第一次啟動時隨機產生）
 ```
 
-瀏覽器先下載 `http://ca.nclu.edu.test/root.crt` 匯入為受信任的根憑證（Burp 也要匯入），再開啟 `https://www.nclu.edu.test/`。攻擊端工作站：
+網域與憑證有兩種用法：
+
+| 用法 | DNS | `.env` | 學員端 |
+|---|---|---|---|
+| 正式網域、正式憑證 | `www`、`sso`、`acade` 三筆（或 `*.nclu.yuan-tw.net` 萬用）A 紀錄指到 Lab 主機；用 Cloudflare 時設成 DNS only（灰雲） | `LAB_TLS=<你的 Email>`、`LAB_BIND=0.0.0.0` | 直接開網址 |
+| 本機或內網 | 不設 DNS，執行 `sudo scripts/hosts.sh [Lab IP]` | `LAB_TLS=internal`（預設） | 改 hosts，下載 `http://ca.nclu.yuan-tw.net/root.crt` 匯入瀏覽器與 Burp |
+
+正式憑證由 Caddy 自動向 Let's Encrypt 申請，網際網路要能連到 Lab 主機的 80 與 443 埠。Cloudflare 的代理（橘雲）會改寫 `Server` 標頭、把來源 IP 換成 Cloudflare 的 IP，也可能被 WAF 擋下 SOAP 請求，所以要關掉。
+
+開啟 `https://www.nclu.yuan-tw.net/`。攻擊端工作站：
 
 ```bash
 docker compose --profile tools run --rm toolbox
@@ -114,6 +123,6 @@ scripts/reset.sh
 
 ## 安全注意事項
 
-- 預設只綁定 `127.0.0.1`。教室共用時改 `LAB_BIND=0.0.0.0`，並確認只在教室網路開放。
+- 預設只綁定 `127.0.0.1`。改成 `0.0.0.0` 對外開放時，建議用防火牆只開放給上課的來源 IP，課程結束後關閉。
 - 服務容器與資料庫在 `internal` 網路，無法連外。
 - 本環境刻意含有漏洞，不要部署在公開網路上。

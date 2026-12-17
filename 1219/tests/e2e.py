@@ -10,9 +10,10 @@ import uuid
 import requests
 from bs4 import BeautifulSoup
 
-WWW = "https://www.nclu.edu.test"
-SSO = "https://sso.nclu.edu.test"
-ACADE = "https://acade.nclu.edu.test"
+DOMAIN = os.environ.get("LAB_DOMAIN", "nclu.yuan-tw.net")
+WWW = f"https://www.{DOMAIN}"
+SSO = f"https://sso.{DOMAIN}"
+ACADE = f"https://acade.{DOMAIN}"
 STUDENT = ("b11305018", os.environ["LAB_STUDENT_PASSWORD"])
 SECOPS = ("hsiehml", os.environ["LAB_SECOPS_PASSWORD"])
 FLAG_RE = re.compile(r"NCLU\{[^}<\s]+\}")
@@ -152,7 +153,7 @@ def blue_team():
 def recon():
     print("偵察面")
     reg = requests.get(f"{WWW}/units/AA-REG").text
-    check("官網註冊組人員名錄列出 linyt", "linyt@nclu.edu.test" in reg)
+    check("官網註冊組人員名錄列出 linyt", f"linyt@{DOMAIN}" in reg)
     doc = requests.get(f"{WWW}/docs/sso-integration").text
     check("官網文件提到 SSOGUID.asmx", "SSOGUID.asmx" in doc)
     wsdl = requests.get(f"{SSO}/SSOWS/SSOGUID.asmx?WSDL").text

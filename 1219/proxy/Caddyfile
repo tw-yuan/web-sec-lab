@@ -1,10 +1,14 @@
 {
-	local_certs
 	https_port {$LAB_HTTPS_PORT}
 	http_port {$LAB_HTTP_PORT}
 	servers {
 		protocols h1 h2
 	}
+}
+
+# LAB_TLS=internal：Caddy 內部 CA 簽發；填 Email：向 Let's Encrypt 申請正式憑證
+(lab_tls) {
+	tls {$LAB_TLS}
 }
 
 (access_log) {
@@ -22,8 +26,8 @@
 	}
 }
 
-# Lab 根憑證（公開憑證，不含私鑰），方便學員匯入
-http://ca.nclu.edu.test {
+# Lab 內部 CA 的根憑證（公開憑證，不含私鑰），LAB_TLS=internal 時給學員匯入
+http://ca.{$LAB_DOMAIN} {
 	root * /data/caddy/pki/authorities/local
 	@crt path /root.crt
 	handle @crt {
@@ -35,7 +39,8 @@ http://ca.nclu.edu.test {
 	}
 }
 
-www.nclu.edu.test {
+www.{$LAB_DOMAIN} {
+	import lab_tls
 	import access_log
 	header {
 		Server "Apache"
@@ -44,13 +49,15 @@ www.nclu.edu.test {
 	reverse_proxy www:8000
 }
 
-sso.nclu.edu.test {
+sso.{$LAB_DOMAIN} {
+	import lab_tls
 	import access_log
 	import iis
 	reverse_proxy sso:8000
 }
 
-acade.nclu.edu.test {
+acade.{$LAB_DOMAIN} {
+	import lab_tls
 	import access_log
 	import iis
 	reverse_proxy acade:8000
