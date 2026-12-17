@@ -40,7 +40,7 @@
 ### 啟動
 
 ```bash
-cp .env.example .env           # 設定 LAB_DOMAIN、LAB_TLS、LAB_BIND
+cp .env.example .env           # 正式部署設定：nclu.yuan-tw.net、Let's Encrypt、對外開放
 docker compose up -d --build   # 第一次約 2–3 分鐘
 scripts/credentials.sh         # 查看學生帳號、藍隊帳號的密碼與三面旗標
 ```
@@ -53,8 +53,8 @@ scripts/credentials.sh         # 查看學生帳號、藍隊帳號的密碼與�
 
 | 用法 | DNS | `.env` | 學員端 |
 |---|---|---|---|
-| 正式網域、正式憑證 | `www`、`sso`、`acade` 的 A 紀錄（或 `*.nclu.yuan-tw.net` 萬用紀錄）指到 Lab 主機 | `LAB_TLS=<Email>`、`LAB_BIND=0.0.0.0` | 直接開網址 |
-| 本機或內網 | 不設 DNS，學員執行 `sudo scripts/hosts.sh <Lab IP>` | `LAB_TLS=internal` | 改 hosts，從 `http://ca.nclu.yuan-tw.net/root.crt` 下載根憑證匯入瀏覽器與 Burp |
+| 正式網域、正式憑證（`.env.example` 的設定） | `www`、`sso`、`acade` 的 A 紀錄（或 `*.nclu.yuan-tw.net` 萬用紀錄）指到 Lab 主機 | `LAB_TLS=ssl@ncse.tw`、`LAB_BIND=0.0.0.0` | 直接開網址 |
+| 本機或內網（沒有 `.env` 時的預設） | 不設 DNS，學員執行 `sudo scripts/hosts.sh <Lab IP>` | `LAB_TLS=internal`、`LAB_BIND=127.0.0.1` | 改 hosts，從 `http://ca.nclu.yuan-tw.net/root.crt` 下載根憑證匯入瀏覽器與 Burp |
 
 - 正式憑證由 Caddy 自動向 Let's Encrypt 申請。網際網路必須連得到 Lab 主機的 80 與 443 埠，`LAB_HTTPS_PORT`、`LAB_HTTP_PORT` 要維持 443 與 80。
 - DNS 在 Cloudflare 時設成 DNS only（灰雲）。開代理會讓 `Server` 標頭變成 cloudflare、藍隊紀錄裡的來源 IP 全變成 Cloudflare 的 IP，WAF 也可能擋下 SOAP 請求。

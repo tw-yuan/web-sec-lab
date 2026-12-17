@@ -42,7 +42,7 @@ flowchart LR
 需求：Docker Engine 24 以上、Docker Compose v2、2 CPU、2 GB 記憶體。
 
 ```bash
-cp .env.example .env           # 視需要修改 LAB_DOMAIN、LAB_TLS、LAB_BIND
+cp .env.example .env           # 已設定 nclu.yuan-tw.net、Let's Encrypt（ssl@ncse.tw）、對外開放
 docker compose up -d --build
 scripts/credentials.sh         # 學員與藍隊帳號的密碼、三面旗標（第一次啟動時隨機產生）
 ```
@@ -51,8 +51,8 @@ scripts/credentials.sh         # 學員與藍隊帳號的密碼、三面旗標�
 
 | 用法 | DNS | `.env` | 學員端 |
 |---|---|---|---|
-| 正式網域、正式憑證 | `www`、`sso`、`acade` 三筆（或 `*.nclu.yuan-tw.net` 萬用）A 紀錄指到 Lab 主機；用 Cloudflare 時設成 DNS only（灰雲） | `LAB_TLS=<你的 Email>`、`LAB_BIND=0.0.0.0` | 直接開網址 |
-| 本機或內網 | 不設 DNS，執行 `sudo scripts/hosts.sh [Lab IP]` | `LAB_TLS=internal`（預設） | 改 hosts，下載 `http://ca.nclu.yuan-tw.net/root.crt` 匯入瀏覽器與 Burp |
+| 正式網域、正式憑證（`.env.example` 的設定） | `www`、`sso`、`acade` 三筆（或 `*.nclu.yuan-tw.net` 萬用）A 紀錄指到 Lab 主機；用 Cloudflare 時設成 DNS only（灰雲） | `LAB_TLS=ssl@ncse.tw`、`LAB_BIND=0.0.0.0` | 直接開網址 |
+| 本機或內網（沒有 `.env` 時的預設） | 不設 DNS，執行 `sudo scripts/hosts.sh [Lab IP]` | `LAB_TLS=internal`、`LAB_BIND=127.0.0.1` | 改 hosts，下載 `http://ca.nclu.yuan-tw.net/root.crt` 匯入瀏覽器與 Burp |
 
 正式憑證由 Caddy 自動向 Let's Encrypt 申請，網際網路要能連到 Lab 主機的 80 與 443 埠。Cloudflare 的代理（橘雲）會改寫 `Server` 標頭、把來源 IP 換成 Cloudflare 的 IP，也可能被 WAF 擋下 SOAP 請求，所以要關掉。
 
@@ -123,6 +123,6 @@ scripts/reset.sh
 
 ## 安全注意事項
 
-- 預設只綁定 `127.0.0.1`。改成 `0.0.0.0` 對外開放時，建議用防火牆只開放給上課的來源 IP，課程結束後關閉。
+- 沒有 `.env` 時只綁定 `127.0.0.1`；`.env.example` 的正式部署設定會對外開放，建議用防火牆只開放給上課的來源 IP，課程結束後關閉。
 - 服務容器與資料庫在 `internal` 網路，無法連外。
 - 本環境刻意含有漏洞，不要部署在公開網路上。
