@@ -28,7 +28,8 @@ SESSION_MINUTES = 30
 AUTH_COOKIE = ".ASPXAUTH"
 SID_COOKIE = "ASP.NET_SessionId"
 
-CAMPUS_SERVERS = ipaddress.ip_network(os.environ.get("CAMPUS_CIDR", "172.30.80.0/24"))
+CAMPUS_SERVERS = [ipaddress.ip_network(c.strip()) for c in
+                  os.environ.get("CAMPUS_CIDR", "172.30.80.0/24,172.30.82.0/24").split(",") if c.strip()]
 CAMPUS_LAN = ipaddress.ip_network("10.0.0.0/8")
 
 ACCOUNT_TYPES = {"student": "學生", "faculty": "教師", "staff": "職員", "service": "服務帳號"}
@@ -59,7 +60,7 @@ def ip_zone(ip) -> str:
         addr = ipaddress.ip_address(str(ip))
     except ValueError:
         return "未知"
-    if addr in CAMPUS_SERVERS:
+    if any(addr in net for net in CAMPUS_SERVERS):
         return "校內伺服器"
     if addr in CAMPUS_LAN:
         return "校園網路"

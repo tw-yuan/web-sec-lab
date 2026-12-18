@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 上傳目錄不執行任何程式：所有檔案一律當成靜態檔案下載 -->
+<configuration>
+  <system.web>
+    <httpHandlers>
+      <clear />
+      <add path="*.config" verb="*" type="System.Web.HttpForbiddenHandler" />
+      <add path="*" verb="GET,HEAD" type="System.Web.StaticFileHandler" />
+    </httpHandlers>
+  </system.web>
+</configuration>

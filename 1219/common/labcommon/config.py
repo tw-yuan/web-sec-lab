@@ -14,6 +14,7 @@ LAB_DOMAIN = os.environ.get("LAB_DOMAIN", "nclu.yuan-tw.net").strip().lower()
 WWW_PUBLIC_URL = os.environ.get("WWW_PUBLIC_URL", f"https://www.{LAB_DOMAIN}").rstrip("/")
 SSO_PUBLIC_URL = os.environ.get("SSO_PUBLIC_URL", f"https://sso.{LAB_DOMAIN}").rstrip("/")
 ACADE_PUBLIC_URL = os.environ.get("ACADE_PUBLIC_URL", f"https://acade.{LAB_DOMAIN}").rstrip("/")
+SPACE_PUBLIC_URL = os.environ.get("SPACE_PUBLIC_URL", f"https://ccsys.{LAB_DOMAIN}").rstrip("/")
 
 
 def is_patched() -> bool:

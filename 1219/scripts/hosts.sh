@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 ip="${1:-127.0.0.1}"
 domain=$(sed -n 's/^LAB_DOMAIN=//p' .env 2>/dev/null | tail -1)
 domain="${domain:-nclu.yuan-tw.net}"
-line="$ip www.$domain sso.$domain acade.$domain ca.$domain"
+line="$ip www.$domain sso.$domain acade.$domain ccsys.$domain ca.$domain"
 if grep -q "sso.$domain" /etc/hosts; then
   sed -i.bak "/sso\.${domain//./\\.}/c\\$line" /etc/hosts
 else

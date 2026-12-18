@@ -9,6 +9,7 @@ x-app-env: &app-env
   WWW_PUBLIC_URL: https://www.${LAB_DOMAIN:-nclu.yuan-tw.net}:${LAB_HTTPS_PORT:-443}
   SSO_PUBLIC_URL: https://sso.${LAB_DOMAIN:-nclu.yuan-tw.net}:${LAB_HTTPS_PORT:-443}
   ACADE_PUBLIC_URL: https://acade.${LAB_DOMAIN:-nclu.yuan-tw.net}:${LAB_HTTPS_PORT:-443}
+  SPACE_PUBLIC_URL: https://ccsys.${LAB_DOMAIN:-nclu.yuan-tw.net}:${LAB_HTTPS_PORT:-443}
   LAB_SECRETS_DIR: /run/lab-secrets
 
 services:
@@ -45,9 +46,12 @@ services:
       FLAG_STAFF_ANN: ${FLAG_STAFF_ANN:-}
       FLAG_REG: ${FLAG_REG:-}
       FLAG_SYS: ${FLAG_SYS:-}
+      FLAG_RCE: ${FLAG_RCE:-}
       CAMPUS_CIDR: 172.30.80.0/24
+      GA_CIDR: 172.30.82.0/24
     volumes:
       - lab_secrets:/run/lab-secrets
+      - space_secrets:/run/space-secrets
     networks: [campus]
     depends_on:
       db:
@@ -66,7 +70,7 @@ services:
       FLASK_SECRET_NAME: flask_secret_sso
     volumes:
       - lab_secrets:/run/lab-secrets:ro
-    networks: [campus]
+    networks: [campus, ga]
     depends_on:
       seed:
         condition: service_completed_successfully
@@ -106,6 +110,34 @@ services:
       seed:
         condition: service_completed_successfully
 
+  # 總務處場地借用管理系統：真正的 ASP.NET（Mono），上傳的 .aspx 會被執行。
+  # 只放在 ga 網路，連不到資料庫與其他服務的內部埠；只掛自己的密鑰。
+  space:
+    build:
+      context: services/space-iis
+    restart: unless-stopped
+    hostname: ga-web01
+    environment:
+      TZ: Asia/Taipei
+      LAB_MODE: ${LAB_MODE:-vulnerable}
+      SSO_PUBLIC_URL: https://sso.${LAB_DOMAIN:-nclu.yuan-tw.net}:${LAB_HTTPS_PORT:-443}
+      SSO_WS_URL: http://sso:8000/SSOWS/SSOGUID.asmx
+    volumes:
+      - space_secrets:/run/space-secrets:ro
+      - space_docs:/srv/www/GA/Space/Documents
+      - space_data:/srv/data
+    networks: [ga]
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETUID, SETGID, DAC_OVERRIDE, FOWNER]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 256
+    mem_limit: 1g
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+      sso:
+        condition: service_started
+
   proxy:
     image: caddy:2
     restart: unless-stopped
@@ -123,13 +155,15 @@ services:
       - caddy_config:/config
     networks:
       campus: {}
+      ga: {}
       edge:
         aliases:
           - www.${LAB_DOMAIN:-nclu.yuan-tw.net}
           - sso.${LAB_DOMAIN:-nclu.yuan-tw.net}
           - acade.${LAB_DOMAIN:-nclu.yuan-tw.net}
           - ca.${LAB_DOMAIN:-nclu.yuan-tw.net}
-    depends_on: [sso, acade, www]
+          - ccsys.${LAB_DOMAIN:-nclu.yuan-tw.net}
+    depends_on: [sso, acade, www, space]
 
   toolbox:
     build:
@@ -159,9 +193,17 @@ networks:
     ipam:
       config:
         - subnet: 172.30.81.0/24
+  ga:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.30.82.0/24
 
 volumes:
   db_data:
   lab_secrets:
+  space_secrets:
+  space_docs:
+  space_data:
   caddy_data:
   caddy_config:

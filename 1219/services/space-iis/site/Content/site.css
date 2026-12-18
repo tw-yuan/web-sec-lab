@@ -1,0 +1,147 @@
+/* 總務處場地借用管理系統：2012 年代 WebForms 樣式 */
+body {
+    margin: 0;
+    background: #eef2f1;
+    color: #222;
+    font-family: Verdana, "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    font-size: 14px;
+}
+a { color: #0b4f6c; }
+a:focus-visible, input:focus-visible, select:focus-visible, button:focus-visible {
+    outline: 2px solid #c8102e;
+    outline-offset: 2px;
+}
+
+#header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 16px;
+    background: linear-gradient(#1d6b65, #0f5c57);
+    color: #fff;
+    border-bottom: 3px solid #c9a227;
+}
+#header .titles { display: flex; flex-direction: column; line-height: 1.3; }
+#header .school { font-size: 12px; opacity: .9; }
+#header .system { font-size: 20px; font-weight: bold; letter-spacing: 1px; }
+#header .user { margin-left: auto; font-size: 13px; }
+#header .user a { color: #fff; margin-left: 10px; }
+
+#wrap { display: flex; min-height: calc(100vh - 110px); }
+#menu {
+    width: 210px;
+    flex-shrink: 0;
+    background: #f7f9f8;
+    border-right: 1px solid #c5d3d0;
+}
+#menu .menu-head {
+    background: #5d7b9d;
+    color: #fff;
+    padding: 6px 10px;
+    font-weight: bold;
+    font-size: 13px;
+}
+#menu ul { list-style: none; margin: 0; padding: 4px 0 10px; }
+#menu li a {
+    display: block;
+    padding: 6px 14px;
+    text-decoration: none;
+    color: #1d3a4a;
+    border-bottom: 1px dotted #d3ddda;
+}
+#menu li a:hover { background: #e2ecea; }
+
+#main { flex: 1; padding: 14px 20px 30px; background: #fff; min-width: 0; }
+#main h2 {
+    margin: 0 0 12px;
+    padding-bottom: 6px;
+    font-size: 18px;
+    color: #0f5c57;
+    border-bottom: 2px solid #0f5c57;
+}
+#main h3 { font-size: 15px; color: #284d4a; margin: 18px 0 6px; }
+
+#footer {
+    padding: 8px 16px;
+    font-size: 12px;
+    color: #555;
+    background: #dfe7e5;
+    border-top: 1px solid #c5d3d0;
+}
+
+.grid { border-collapse: collapse; width: 100%; margin: 4px 0 10px; font-size: 13px; }
+.grid th { background: #5d7b9d; color: #fff; font-weight: bold; padding: 5px 8px; text-align: left; }
+.grid td { padding: 5px 8px; border-bottom: 1px solid #e1e6e5; }
+.grid tr:nth-child(even) td { background: #f1f5f4; }
+
+table.form { border-collapse: collapse; margin: 4px 0 12px; }
+table.form th { text-align: right; padding: 5px 8px; background: #eef2f1; font-weight: normal; white-space: nowrap; }
+table.form td { padding: 5px 8px; }
+
+input[type=text], input[type=date], select { padding: 3px 4px; border: 1px solid #9fb2ae; font-size: 14px; }
+input[type=submit] { padding: 3px 12px; font-size: 14px; cursor: pointer; }
+.btn-primary {
+    background: #0f5c57;
+    color: #fff;
+    border: 1px solid #0b3d3a;
+    padding: 4px 16px;
+    font-size: 14px;
+    text-decoration: none;
+    display: inline-block;
+}
+.btn-primary:hover { background: #0b3d3a; }
+
+.notice { background: #fff6d6; border: 1px solid #e3c35a; padding: 8px 12px; margin-bottom: 12px; }
+.doclist { padding-left: 20px; }
+.doclist li { margin: 4px 0; }
+.muted { color: #666; font-size: 12px; margin-left: 6px; }
+
+body.login {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: linear-gradient(#e2ecea, #c9dad6);
+}
+.login-box {
+    background: #fff;
+    border: 1px solid #9fb2ae;
+    border-top: 5px solid #0f5c57;
+    padding: 30px 40px;
+    text-align: center;
+    width: min(360px, 86vw);
+}
+.login-box h1 { font-size: 20px; color: #0f5c57; margin: 12px 0 4px; }
+.login-box .school { margin: 0 0 22px; color: #555; }
+.login-box .btn-primary { padding: 8px 24px; }
+
+.swal-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+.swal-box {
+    background: #fff;
+    border-radius: 6px;
+    padding: 24px 32px 18px;
+    min-width: 260px;
+    max-width: 86vw;
+    text-align: center;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, .25);
+}
+.swal-box p { font-size: 17px; margin: 0 0 18px; }
+.swal-box button { background: #0f5c57; color: #fff; border: 0; padding: 6px 26px; font-size: 15px; border-radius: 4px; cursor: pointer; }
+
+@media (max-width: 720px) {
+    #wrap { flex-direction: column; }
+    #menu { width: auto; border-right: 0; border-bottom: 1px solid #c5d3d0; }
+    #header .system { font-size: 16px; }
+    .grid { display: block; overflow-x: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+}

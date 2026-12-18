@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <connectionStrings>
+    <add name="SpaceDb" connectionString="Data Source=/srv/data/space.db;Version=3;Pooling=True;Max Pool Size=20;" />
+  </connectionStrings>
+  <appSettings>
+    <add key="SsoWsUrl" value="__SSO_WS_URL__" />
+    <add key="SsoClientId" value="SPACE" />
+    <add key="SsoClientSecret" value="__WS_SECRET__" />
+    <add key="SsoPortalUrl" value="__SSO_PUBLIC_URL__/Portal/Login.aspx" />
+    <add key="LabMode" value="__LAB_MODE__" />
+    <add key="SystemTag" value="__FLAG_RCE__" />
+  </appSettings>
+  <system.web>
+    <compilation debug="false" targetFramework="4.5">
+      <assemblies>
+        <add assembly="Mono.Data.Sqlite, Version=4.0.0.0, Culture=neutral, PublicKeyToken=0738eb9f132ed756" />
+      </assemblies>
+    </compilation>
+    <httpRuntime maxRequestLength="10240" />
+    <sessionState mode="InProc" timeout="30" />
+    <customErrors mode="On" defaultRedirect="~/Error.htm" />
+    <globalization requestEncoding="utf-8" responseEncoding="utf-8" />
+  </system.web>
+</configuration>

@@ -11,6 +11,12 @@
 	tls {$LAB_TLS}
 }
 
+# 場地借用系統的伺服器（ga 網段）可能被學員打穿，不讓它經過反向代理連到其他網站
+(deny_ga) {
+	@from_ga remote_ip 172.30.82.0/24
+	respond @from_ga 403
+}
+
 (access_log) {
 	log {
 		output stdout
@@ -41,6 +47,7 @@ http://ca.{$LAB_DOMAIN} {
 
 www.{$LAB_DOMAIN} {
 	import lab_tls
+	import deny_ga
 	import access_log
 	header {
 		Server "Apache"
@@ -51,6 +58,7 @@ www.{$LAB_DOMAIN} {
 
 sso.{$LAB_DOMAIN} {
 	import lab_tls
+	import deny_ga
 	import access_log
 	import iis
 	reverse_proxy sso:8000
@@ -58,7 +66,16 @@ sso.{$LAB_DOMAIN} {
 
 acade.{$LAB_DOMAIN} {
 	import lab_tls
+	import deny_ga
 	import access_log
 	import iis
 	reverse_proxy acade:8000
+}
+
+ccsys.{$LAB_DOMAIN} {
+	import lab_tls
+	import access_log
+	import iis
+	redir / /GA/Space/login.aspx
+	reverse_proxy space:8080
 }

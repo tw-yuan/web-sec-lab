@@ -34,13 +34,15 @@
 | `www.nclu.yuan-tw.net` | `www` | 8000 | 學校官網 |
 | `sso.nclu.yuan-tw.net` | `sso` | 8000 | 校務單一入口 + SSOGUID.asmx + SSO 管理後台 |
 | `acade.nclu.yuan-tw.net` | `acade` | 8000 | 教務系統 |
+| `ccsys.nclu.yuan-tw.net` | `space` | 8080 | 總務處場地借用管理系統（ASP.NET on Mono，見 8.4） |
 | — | `db` | 5432 | PostgreSQL 19，資料庫 `idm`、`acade` |
 | — | `proxy` | `${LAB_HTTPS_PORT}` / `${LAB_HTTP_PORT}` | Caddy，`tls internal`，三個主機名的反向代理 |
 | — | `toolbox` | — | 攻擊端工作站（profile `tools`） |
 
 Docker 網路：
 - `campus`（`internal: true`，172.30.80.0/24）：db、seed、sso、acade、www、proxy。服務彼此直接連線（例如 acade → `http://sso:8000/SSOWS/SSOGUID.asmx`）。
-- `edge`（172.30.81.0/24）：proxy、toolbox。proxy 在 edge 上帶三個主機名 alias。toolbox **連不到** campus。
+- `edge`（172.30.81.0/24）：proxy、toolbox。proxy 在 edge 上帶各主機名的 alias。toolbox **連不到** campus。
+- `ga`（`internal: true`，172.30.82.0/24）：proxy、sso、space。場地借用系統只在這個網路，連不到 db、acade、www。
 
 Caddy 一律設定 `X-Forwarded-For`。三個 Flask app 都用 `werkzeug.middleware.proxy_fix.ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)`，所以：
 - 經 proxy 進來 → `request.remote_addr` = 真實外部來源（edge 網段或 docker gateway）。
@@ -176,6 +178,46 @@ WebForms 風格、frameset，路徑前綴 `/NCLU/`：
 - `/docs/<slug>`：計網中心文件（Markdown 轉 HTML），包含 `sso-integration`（給委外廠商的 SSO 介接說明，提到 `SSOGUID.asmx` 與流程）
 - `/robots.txt`、`/sitemap.xml`
 - 用 `www_ro` 唯讀帳號連 idm。
+
+### 8.4 總務處場地借用管理系統（`services/space-iis`）
+
+重建第二個真實漏洞：場地借用系統的 M050「場地借用辦法管理」上傳功能不檢查副檔名，檔案以原副檔名存進 `Documents/`，該目錄仍由 ASP.NET 處理，上傳的 `.aspx` 會被編譯執行。前置條件是登入，而登入可以用 8.1／8.2 同一條 GUID 漏洞鏈取得。
+
+**技術：** 真正的 ASP.NET WebForms，跑在 Debian trixie 的 Mono 6.12（`mono-devel`）。`IisHost.cs` 是自寫的最小主機（HttpListener → `HttpRuntime.ProcessRequest`），取代已從 Debian 移除的 XSP。頁面用 `.aspx` + `CodeFile` 或 `<script runat="server">`，共用程式放 `App_Code/`，執行時由 ASP.NET 動態編譯。資料庫用 SQLite（`Mono.Data.Sqlite`，`/srv/data/space.db`）。Session 用 InProc，cookie 為 `ASP.NET_SessionId`。
+
+**主機與路徑：** `https://ccsys.<LAB_DOMAIN>/GA/Space/`。Caddy 把 `/` 轉到 `/GA/Space/login.aspx`。
+
+**隔離：** 容器只在 `ga` 網路（172.30.82.0/24，成員：proxy、sso、space），連不到 db、acade、www 的內部埠；Caddy 對來自 ga 網段、要連 www／sso／acade 的請求回 403（`deny_ga`），所以只剩 `sso:8000`（SOAP 必要）可達。`IisHost.cs` 在讀入 body 前檢查大小（12 MB，超過回 413），比照 IIS hiddenSegments 隱藏 `bin`、`App_Code` 等目錄，來源 IP 取 `X-Forwarded-For` 最右邊的值。只掛 `space_secrets`（`ws_secret_space`、`flag_rce`），不掛 `lab_secrets`。`/srv/www/GA/Space` 由 root 擁有、iis 唯讀；`Documents/`（volume `space_docs`）與 `/srv/data`（volume `space_data`）iis 可寫。程式以 `iis`（uid 10002）執行。
+
+**web.config**（entrypoint 由 `init/web.config.template` 產生）：`connectionStrings/SpaceDb`、`appSettings`：`SsoWsUrl`、`SsoClientId=SPACE`、`SsoClientSecret`、`SsoPortalUrl`、`LabMode`、`SystemTag`（= `FLAG_RCE`）。`.config` 由 ASP.NET 禁止下載，只有拿到程式執行權限才讀得到。
+
+**頁面：**
+
+| 路徑 | 說明 | 權限 |
+|---|---|---|
+| `login.aspx` | 無 GUID：顯示「由校務單一入口登入」按鈕（連到 `SsoPortalUrl`）。有 GUID：格式錯 → 200 + `alert('GUID資料型態錯誤!')`；反查空字串 → `alert('Timeout Error!')`；查無 profile → `alert('查無使用者資料!')`；成功 → 寫 Session 並 **302 `Default.aspx`**（Set-Cookie `ASP.NET_SessionId`）。每次寫 `login_log`。vulnerable 呼叫 `GetUserIdByGUID(strGUID, "")`；patched 帶 `strAudience=SPACE`。成功後呼叫 `GetUserProfile` 取得姓名、身分、單位，寫入 `users`。 | 公開 |
+| `logout.aspx` | 清 Session → login.aspx | 登入 |
+| `Default.aspx` | 首頁：使用者資訊、我的申請摘要、最新借用辦法 | 登入 |
+| `S010.aspx` | 場地查詢與申請：場地清單（GridView）、選場地＋日期＋起訖時間＋用途＋人數送出；檢查時段衝突（同場地、同日、時間重疊、狀態為待審核或核准）、人數不超過容量、不能申請過去日期、`is_open=0` 不能申請 | 登入 |
+| `S020.aspx` | 我的申請：列出自己的申請，可取消「待審核」 | 登入 |
+| `S030.aspx` | 借用辦法與表單下載：列出 `documents`，連結 `Documents/<file_name>` | 登入 |
+| `M010.aspx` | 場地資料維護：GridView 編輯名稱、地點、容量、設備、收費、開放；新增場地 | 管理 |
+| `M020.aspx` | 申請審核：待審核清單，核准／駁回（備註） | 管理 |
+| `M050.aspx` | 場地借用辦法管理：表單（標題 `txtTitle`、`FileUpload1`、隱藏 `Edit_Status`、`Hid_FN`、按鈕 `But_Upload` 文字「儲存」）＋清單（標題、`<a href='Documents/xxx.ext'>檔案下載</a>`、上傳者、時間、刪除） | 管理 |
+| `Error.htm` | 一般錯誤頁（customErrors） | 公開 |
+
+Master page `Site.master` 內有 `ContentPlaceHolder1`，因此表單欄位名稱是 `ctl00$ContentPlaceHolder1$FileUpload1`、`ctl00$ContentPlaceHolder1$But_Upload`、`ctl00$ContentPlaceHolder1$Edit_Status`、`ctl00$ContentPlaceHolder1$Hid_FN`，與真實案例相同。M050 的 `<form>` 要 `enctype="multipart/form-data"`。
+
+**管理權限（M 系列）：**
+- vulnerable：任何 `account_type` 為 faculty 或 staff 的人（真實案例：事務組以外的教職員也能進）。學生 → `alert('您沒有使用此功能的權限')` 回 Default。
+- patched：只有 `unit_code = 'GA-GEN'`（總務處事務組）。
+
+**M050 上傳：**
+- vulnerable：不檢查副檔名與內容。存檔名 = 10 碼 `[0-9a-z]` 隨機 + `Path.GetExtension(原檔名)`（保留原大小寫）。存到 `Server.MapPath("~/Documents/")`。寫 `documents`、`Hid_FN` 設為新檔名、`Edit_Status` 回到 New，回應用 `swal('已存檔完成!!')`（本地 `Scripts/swal.js` 簡易實作，不外連 CDN）。
+- patched：白名單 `.pdf .doc .docx .odt .xls .xlsx .jpg .jpeg .png`，比對檔頭（PDF `%PDF`、PNG、JPEG、ZIP 系 `PK\x03\x04`、OLE `D0 CF 11 E0`），存檔副檔名由伺服器依白名單決定（小寫），大小上限 10 MB；失敗 → `swal('檔案格式不符')`。另外 entrypoint 會在 `Documents/` 放 `web.config` 清掉 handler，所有檔案只當靜態檔。
+- 刪除：刪資料列與檔案（只刪 `documents` 裡有登記的檔名，不接受路徑）。
+
+**其他要求：** 除了 M050 上傳與 M 系列授權過寬（以及沿用的 GUID 漏洞），其他地方都要安全：SQL 一律參數化、輸出用 `Server.HtmlEncode`／控制項預設編碼、`ViewStateMac` 維持預設開啟、物件授權（S020 只能取消自己的申請）。介面是 2012 年代 WebForms 風格（GridView、Master page、左側選單），臺灣正體中文，不外連資源。
 
 ## 9. UI 方向
 

@@ -6,7 +6,7 @@ from flask import Blueprint, Response, g, jsonify, redirect, render_template, re
 from werkzeug.security import generate_password_hash
 
 from labcommon import db
-from labcommon.config import ACADE_PUBLIC_URL, WWW_PUBLIC_URL
+from labcommon.config import ACADE_PUBLIC_URL, SPACE_PUBLIC_URL, WWW_PUBLIC_URL
 
 import auth
 import captcha
@@ -14,7 +14,10 @@ import captcha
 bp = Blueprint("portal", __name__)
 
 # 子系統代碼 → 子系統登入頁（帶 ?GUID=）
-LAUNCH_TARGETS = {"ACADE": f"{ACADE_PUBLIC_URL}/NCLU/Login.aspx"}
+LAUNCH_TARGETS = {
+    "ACADE": f"{ACADE_PUBLIC_URL}/NCLU/Login.aspx",
+    "SPACE": f"{SPACE_PUBLIC_URL}/GA/Space/login.aspx",
+}
 
 MESSAGES = {
     "logout": "您已安全登出。",

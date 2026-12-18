@@ -27,12 +27,14 @@ NOW = datetime.now(TZ)
 HERE = Path(__file__).parent
 SECRETS_DIR = Path(os.environ.get("LAB_SECRETS_DIR", "/run/lab-secrets"))
 CAMPUS_CIDR = os.environ.get("CAMPUS_CIDR", "172.30.80.0/24")
+GA_CIDR = os.environ.get("GA_CIDR", "172.30.82.0/24")
+SPACE_SECRETS_DIR = Path(os.environ.get("SPACE_SECRETS_DIR", "/run/space-secrets"))
 DOMAIN = os.environ.get("LAB_DOMAIN", "nclu.yuan-tw.net").strip().lower()
 LAB_FLAGS = os.environ.get("LAB_FLAGS", "true").lower() == "true"
 HASH_METHOD = "scrypt:16384:8:1"
 
 # 旗標與發給學員的密碼：.env 有設定就用，否則第一次 seed 時隨機產生並保存在密鑰 volume
-FLAG_NAMES = ["FLAG_STAFF_ANN", "FLAG_REG", "FLAG_SYS"]
+FLAG_NAMES = ["FLAG_STAFF_ANN", "FLAG_REG", "FLAG_SYS", "FLAG_RCE"]
 FIXED_ACCOUNT_ENV = {
     "b11305018": "LAB_STUDENT_PASSWORD",
     "b11305027": "LAB_STUDENT2_PASSWORD",
@@ -96,6 +98,7 @@ def ensure_secrets() -> dict[str, str]:
         "flask_secret_www": lambda: secrets.token_urlsafe(32),
         "ws_secret_acade": lambda: secrets.token_urlsafe(24),
         "ws_secret_portal": lambda: secrets.token_urlsafe(24),
+        "ws_secret_space": lambda: secrets.token_urlsafe(24),
     }
     out = {}
     for name, make in gen.items():
@@ -611,6 +614,16 @@ def _history_acade(conn, w: World):
             [(r[4], r[1], r[0], r[2], r[3]) for r in rows])
 
 
+def write_space_secrets(sec, flags):
+    """場地借用系統只拿得到自己的介接密鑰與旗標（它的伺服器可以被打穿，不能掛整個密鑰 volume）。"""
+    if not SPACE_SECRETS_DIR.exists():
+        return
+    for name, value in (("ws_secret_space", sec["ws_secret_space"]), ("flag_rce", flags["FLAG_RCE"])):
+        path = SPACE_SECRETS_DIR / name
+        path.write_text(value)
+        path.chmod(0o600)
+
+
 def sync_every_run(sec, flags, passwords):
     """每次啟動都套用：固定帳號密碼、介接密鑰、旗標內容、目標帳號的教務權限。"""
     with admin_conn("idm") as conn:
@@ -623,6 +636,19 @@ def sync_every_run(sec, flags, passwords):
         conn.execute("UPDATE docs SET body_md=%s WHERE slug='sso-integration'", (doc_text(data.SSO_INTEGRATION_DOC),))
         conn.execute("UPDATE docs SET body_md=%s WHERE slug='account'", (doc_text(data.ACCOUNT_DOC),))
         conn.execute("UPDATE portal_apps SET description=%s WHERE app_code='MAIL'", (f"webmail.{DOMAIN}",))
+        space_news = next(n for n in data.NEWS if n[2] == "場地借用改採線上申請")
+        conn.execute(
+            "INSERT INTO news (unit_code, category, title, body, published_at, pinned)"
+            " SELECT %s, %s, %s, %s, now() - interval '9 days', false"
+            " WHERE NOT EXISTS (SELECT 1 FROM news WHERE title=%s)", (*space_news, space_news[2]))
+        conn.execute(
+            "INSERT INTO ws_clients (client_id, secret_hash, name, allowed_ops, allowed_cidrs) VALUES"
+            " ('SPACE', %s, '場地借用系統', '{GetUserIdByGUID,GetUserProfile}', %s)"
+            " ON CONFLICT (client_id) DO UPDATE SET secret_hash=EXCLUDED.secret_hash, allowed_cidrs=EXCLUDED.allowed_cidrs",
+            (_hash(sec["ws_secret_space"]), "{" + GA_CIDR + "}"))
+        conn.execute(
+            "INSERT INTO portal_apps VALUES ('SPACE','場地借用系統','會議室、禮堂與運動場地借用申請',"
+            " '/Portal/Launch.aspx?sys=SPACE','box',true,2,'{student,faculty,staff}') ON CONFLICT (app_code) DO NOTHING")
         conn.execute("UPDATE ws_clients SET secret_hash=%s WHERE client_id='ACADE'", (_hash(sec["ws_secret_acade"]),))
         conn.execute("UPDATE ws_clients SET secret_hash=%s WHERE client_id='PORTAL'", (_hash(sec["ws_secret_portal"]),))
     staff_body = ("依資安稽核要求，請各單位於月底前確認教務系統特殊權限人員名單。如有異動請以簽呈通知計網中心系統發展組。"
@@ -658,6 +684,7 @@ def main():
     else:
         print("[seed] 資料已存在，略過產生")
     sync_every_run(sec, flags, passwords)
+    write_space_secrets(sec, flags)
     print("[seed] done；帳號密碼與旗標請執行 scripts/credentials.sh 查看")
 
 

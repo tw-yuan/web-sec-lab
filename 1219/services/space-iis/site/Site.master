@@ -1,0 +1,49 @@
+<%@ Master Language="C#" AutoEventWireup="true" CodeFile="Site.master.cs" Inherits="SiteMaster" %>
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>總務處場地借用管理系統 - 國立青嵐大學</title>
+    <link rel="stylesheet" href="Content/site.css" />
+    <script type="text/javascript" src="Scripts/swal.js"></script>
+</head>
+<body>
+    <form id="form1" runat="server">
+        <div id="header">
+            <img src="Images/nclu-logo.svg" alt="" width="40" height="40" />
+            <div class="titles">
+                <span class="school">國立青嵐大學</span>
+                <span class="system">總務處場地借用管理系統</span>
+            </div>
+            <div class="user">
+                <asp:Literal ID="litUser" runat="server" />
+                <a href="logout.aspx">登出</a>
+            </div>
+        </div>
+        <div id="wrap">
+            <div id="menu">
+                <div class="menu-head">一般功能</div>
+                <ul>
+                    <li><a href="Default.aspx">首頁</a></li>
+                    <li><a href="S010.aspx">S010 場地查詢與申請</a></li>
+                    <li><a href="S020.aspx">S020 我的申請紀錄</a></li>
+                    <li><a href="S030.aspx">S030 借用辦法與表單</a></li>
+                </ul>
+                <asp:PlaceHolder ID="phManage" runat="server">
+                    <div class="menu-head">管理功能</div>
+                    <ul>
+                        <li><a href="M010.aspx">M010 場地資料維護</a></li>
+                        <li><a href="M020.aspx">M020 借用申請審核</a></li>
+                        <li><a href="M050.aspx">M050 場地借用辦法管理</a></li>
+                    </ul>
+                </asp:PlaceHolder>
+            </div>
+            <div id="main">
+                <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server" />
+            </div>
+        </div>
+        <div id="footer">國立青嵐大學 總務處事務組　分機 1312　｜　建議使用 Chrome、Edge 瀏覽</div>
+    </form>
+</body>
+</html>
